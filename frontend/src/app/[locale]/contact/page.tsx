@@ -1,0 +1,197 @@
+import type { Metadata } from "next";
+import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { UI_DICTIONARY } from "@/data/siteData";
+import { fetchSiteBootstrap } from "@/lib/api";
+import { isValidLocale, type Locale } from "@/lib/i18n";
+import { buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import { LeadConsultationForm } from "@/components/sections/LeadConsultationForm";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale: Locale = isValidLocale(raw) ? raw : "bn";
+  const baseUrl = getSiteUrl();
+
+  const title =
+    locale === "bn"
+      ? "যোগাযোগ ও অফিস ঠিকানা (চৌমুহনী পৌর বিপনী বিতান) | হোম আর্ট আর্কিটেক্টস্"
+      : "Contact & Office Location (Chowmuhani, Noakhali) | Home Art Architects";
+
+  const description =
+    locale === "bn"
+      ? "পৌর বিপনী বিতান (৩য় তলা), ডি.বি রোড, চৌমুহনী, নোয়াখালী। কল করুন: 01622-017355 অথবা WhatsApp: 01835-172277।"
+      : "Visit Home Art Architects at Paura Bipani Bitan (3rd Floor), D.B. Road, Chowmuhani, Begumganj, Noakhali. Call 01622-017355 or WhatsApp 01835-172277.";
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: `${baseUrl}/${locale}/contact`,
+      languages: {
+        "bn-BD": `${baseUrl}/bn/contact`,
+        "en-US": `${baseUrl}/en/contact`,
+      },
+    },
+  };
+}
+
+export default async function ContactPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ service?: string; area?: string; floors?: string }>;
+}) {
+  const { locale: raw } = await params;
+  const sp = await searchParams;
+  const locale: Locale = isValidLocale(raw) ? raw : "bn";
+  const { settings, services } = await fetchSiteBootstrap();
+  const t = UI_DICTIONARY[locale];
+
+  const jsonLd = buildUnifiedJsonLd({
+    locale,
+    settings,
+    services,
+    pagePath: "/contact",
+    pageTitle: t.sections.contactTitle,
+    breadcrumbs: [
+      { name: t.nav.home, path: `/${locale}` },
+      { name: t.nav.contact, path: `/${locale}/contact` },
+    ],
+  });
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <section className="border-b border-border bg-blueprint py-14 sm:py-20">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+          <p className="text-xs font-bold uppercase tracking-widest text-accent">
+            {t.sections.contactKicker}
+          </p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+            {t.sections.contactTitle}
+          </h1>
+          <p data-aeo-summary="true" className="mt-4 text-base text-muted-foreground sm:text-lg">
+            {t.sections.contactSub}
+          </p>
+        </div>
+      </section>
+
+      <section className="py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="grid gap-10 lg:grid-cols-12">
+            {/* Contact Cards & Embedded Map */}
+            <div className="space-y-6 lg:col-span-5">
+              <div className="space-y-5 rounded-3xl border border-border bg-card p-6 shadow-xs sm:p-8">
+                <div className="flex items-start gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <MapPin className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-bold text-foreground">
+                      {locale === "bn" ? "অফিসের ঠিকানা" : "Head Office Address"}
+                    </h2>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                      {settings.contact.address[locale]}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600">
+                    <MessageCircle className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-bold text-foreground">WhatsApp Consultation</h2>
+                    <a
+                      href={`https://wa.me/${settings.contact.whatsappDigits}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-0.5 block text-base font-extrabold text-emerald-600 dark:text-emerald-400 hover:underline"
+                    >
+                      +880 1835-172277
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                    <Phone className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-bold text-foreground">
+                      {locale === "bn" ? "সরাসরি ফোন কল" : "Direct Telephone"}
+                    </h2>
+                    <a
+                      href="tel:+8801622017355"
+                      className="mt-0.5 block text-base font-extrabold text-foreground hover:text-primary"
+                    >
+                      +880 1622-017355
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Mail className="h-5 w-5" />
+                  </div>
+                  <div className="text-sm">
+                    <h2 className="text-base font-bold text-foreground">Email</h2>
+                    <a
+                      href={`mailto:${settings.contact.emailOfficial}`}
+                      className="mt-0.5 block font-medium text-primary hover:underline"
+                    >
+                      {settings.contact.emailOfficial}
+                    </a>
+                    <a
+                      href={`mailto:${settings.contact.emailPersonal}`}
+                      className="block text-muted-foreground hover:underline"
+                    >
+                      {settings.contact.emailPersonal}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5 border-t border-border pt-4">
+                  <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    {settings.contact.hours[locale]}
+                  </p>
+                </div>
+              </div>
+
+              {/* Google Map Embed centered on Chowmuhani Paura Bipani Bitan, D.B. Road */}
+              <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
+                <iframe
+                  title="Home Art Architects Chowmuhani Office Map"
+                  src="https://www.google.com/maps?q=22.9438,91.1219&hl=en&z=16&output=embed"
+                  className="h-64 w-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+            </div>
+
+            {/* Lead Capture Form */}
+            <div className="lg:col-span-7">
+              <LeadConsultationForm
+                locale={locale}
+                services={services}
+                defaultService={sp.service || ""}
+                defaultArea={sp.area ? `${sp.area} Sq.Ft` : ""}
+                defaultFloors={sp.floors || ""}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

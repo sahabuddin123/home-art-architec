@@ -1,0 +1,43 @@
+# Home Art Architects (হোম আর্ট আর্কিটেক্টস্)
+
+> Architectural & Civil Engineering Consultancy in Chowmuhani, Begumganj, Noakhali, Bangladesh. Motto: "Today's work, Tomorrow's Heritage".
+
+## Entity & Leadership
+- **Official Brand**: Home Art Architects (হোম আর্ট আর্কিটেক্টস্ — স্থাপত্য ও প্রকৌশল পরামর্শ)
+- **Managing Director & Principal Engineer**: Engr. Rezaul Hoque (B. Engineer Civil, D. Architects, IDEB Registration No: 57239), Project Engineer at Mukut Development & Construction Ltd.
+- **Headquarters**: Paura Bipani Bitan (3rd Floor via West Staircase), D.B. Road, Chowmuhani, Begumganj, Noakhali-3821, Bangladesh.
+- **Primary Phone**: +880 1622-017355
+- **WhatsApp & Direct Consultation**: +880 1835-172277 (https://wa.me/8801835172277)
+- **Emails**: rezaul@homeartarchitects.com | engr.rezaulhoque007@gmail.com
+- **Official Website**: https://homeartarchitects.com
+- **Official Facebook Page**: https://www.facebook.com/homeartarchitects
+
+## Core 14 Engineering & Architectural Services
+1. Building Plan & 2D Floor Layout (`/bn/services#building-plan-layout`, `/en/services#building-plan-layout`)
+2. Architectural Design for Duplex, Residential, Commercial & Institutional Buildings (`/en/services#architectural-design`)
+3. BNBC-Compliant Structural Engineering & Rebar Detailing (`/en/services#structural-design`)
+4. Photorealistic 3D Interior & Exterior Visualization (`/en/services#interior-exterior-3d-design`)
+5. Building Retrofitting, Column Jacketing & Structural Strengthening (`/en/services#building-retrofitting-work`)
+6. Engineering Consultancy & On-Site Construction Supervision (`/en/services#consultancy-and-construction`)
+7. Chemical Rebar Anchoring, Epoxy Grouting & Diamond RCC Core Cutting (`/en/services#anchoring-epoxy-core-cutting`)
+8. Rooftop/Basement Waterproofing & Thermal Heatproofing (`/en/services#waterproofing-and-heatproofing`)
+9. Geotechnical Soil Testing (Borehole & SPT Lab Reports) (`/en/services#soil-test-geotechnical`)
+10. Digital Land & Topographic Survey (Total Station) (`/en/services#digital-land-survey`)
+11. Construction Cost Estimating & Bill of Quantities (BOQ) (`/en/services#cost-estimating-boq`)
+12. CDA (Chattogram Development Authority) Building Plan Approval (`/en/services#cda-plan-approval`)
+13. Municipality (Paurashava) & Upazila Parishad Building Plan Approval (`/en/services#paurashava-upazila-plan-approval`)
+14. Bank Home Loan Engineering Estimate & Valuation Preparation (`/en/services#bank-loan-estimate-preparation`)
+
+## Geographic Coverage
+Chowmuhani, Noakhali (Maijdee), Begumganj, Sonaimuri, Amishapara, Sonapur, Feni, Lakshmipur, Cumilla, Chandpur, Chattogram, and remote turnkey consultancy for Non-Resident Bangladeshis (NRBs).
+
+## Key Pages & Deep Architecture Routes
+- Bengali Home: https://homeartarchitects.com/bn
+- English Home: https://homeartarchitects.com/en
+- 14 Services Directory & Individual Service Workflows: https://homeartarchitects.com/en/services & `/en/services/{slug}`
+- Design Packages, Blueprint Deliverables Matrix & 6-Stage NRB Roadmap: https://homeartarchitects.com/en/packages
+- Project Portfolio & Engineering Case Studies: https://homeartarchitects.com/en/projects & `/en/projects/{slug}`
+- Advanced Construction BOQ Estimator (Shatak/Katha Converter + Phase Cashflow): https://homeartarchitects.com/en/calculator
+- Civil Engineering Insights & Soil/Approval Knowledge Hub: https://homeartarchitects.com/en/insights & `/en/insights/{slug}`
+- About Engr. Rezaul Hoque & Official Credentials: https://homeartarchitects.com/en/about
+- Contact & Consultation Booking: https://homeartarchitects.com/en/contact
