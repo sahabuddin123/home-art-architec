@@ -4,7 +4,7 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { UI_DICTIONARY } from "@/data/siteData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
 import { LeadConsultationForm } from "@/components/sections/LeadConsultationForm";
 
 export async function generateMetadata({
@@ -18,8 +18,8 @@ export async function generateMetadata({
 
   const title =
     locale === "bn"
-      ? "যোগাযোগ ও অফিস ঠিকানা (চৌমুহনী পৌর বিপনী বিতান) | হোম আর্ট আর্কিটেক্টস্"
-      : "Contact & Office Location (Chowmuhani, Noakhali) | Home Art Architects";
+      ? "যোগাযোগ ও চৌমুহনী অফিস ঠিকানা (পৌর বিপনী বিতান, ৩য় তলা)"
+      : "Contact Chowmuhani Civil Engineer & Architect Office — Paura Bipani Bitan";
 
   const description =
     locale === "bn"
@@ -29,6 +29,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    keywords: buildSeoKeywords({ locale, focus: "contact" }),
     alternates: {
       canonical: `${baseUrl}/${locale}/contact`,
       languages: {

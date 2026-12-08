@@ -5,7 +5,7 @@ import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
 import { UI_DICTIONARY } from "@/data/siteData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 
 export async function generateMetadata({
@@ -19,17 +19,18 @@ export async function generateMetadata({
 
   const title =
     locale === "bn"
-      ? "আমাদের ১৪টি স্থাপত্য ও প্রকৌশল সেবা | হোম আর্ট আর্কিটেক্টস্"
-      : "14 Architectural & Structural Engineering Services | Home Art Architects";
+      ? "১৪টি বিল্ডিং ডিজাইন, সয়েল টেস্ট ও সিভিল ইঞ্জিনিয়ারিং সেবা — চৌমুহনী, নোয়াখালী"
+      : "14 Architectural, Structural, Soil Test & Plan Approval Services in Noakhali";
 
   const description =
     locale === "bn"
-      ? "বিল্ডিং প্ল্যান, আর্কিটেকচারাল ও স্ট্রাকচারাল ডিজাইন, ৩ডি ইন্টেরিয়র/এক্সটেরিয়র, সয়েল টেস্ট, ডিজিটাল সার্ভে, রেট্রোফিটিং ও পৌরসভা/সিডিএ প্ল্যান অনুমোদন।"
-      : "Explore all 14 specialized services including architectural design, BNBC structural engineering, 3D renders, SPT soil testing, digital land survey, retrofitting, and CDA/Paurashava approvals.";
+      ? "চৌমুহনী ও নোয়াখালীতে বিল্ডিং প্ল্যান, আর্কিটেকচারাল ও স্ট্রাকচারাল ডিজাইন, ৩ডি ভিউ, সয়েল টেস্ট, ডিজিটাল ল্যান্ড সার্ভে, রেট্রোফিটিং ও পৌরসভা/সিডিএ প্ল্যান অনুমোদন সেবা।"
+      : "Explore 14 civil engineering & architectural services in Chowmuhani (Chowmuhuni), Noakhali, Feni & Lakshmipur: 3D duplex design, BNBC structural plans, SPT soil test, Total Station survey & Paurashava/CDA approvals.";
 
   return {
     title,
     description,
+    keywords: buildSeoKeywords({ locale, focus: "services" }),
     alternates: {
       canonical: `${baseUrl}/${locale}/services`,
       languages: {

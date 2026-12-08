@@ -7,12 +7,23 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/bn/", "/en/", "/llms.txt"],
+        allow: ["/", "/bn/", "/en/", "/llms.txt", "/llms-full.txt"],
         disallow: ["/admin", "/api/"],
       },
       {
-        userAgent: ["GPTBot", "ChatGPT-User", "Google-Extended", "PerplexityBot", "ClaudeBot"],
-        allow: ["/", "/bn/", "/en/", "/llms.txt"],
+        userAgent: [
+          "OAI-SearchBot",
+          "GPTBot",
+          "ChatGPT-User",
+          "Googlebot",
+          "Google-Extended",
+          "PerplexityBot",
+          "ClaudeBot",
+          "Claude-SearchBot",
+          "Applebot-Extended",
+          "Bingbot",
+        ],
+        allow: ["/", "/bn/", "/en/", "/llms.txt", "/llms-full.txt"],
         disallow: ["/admin"],
       },
     ],

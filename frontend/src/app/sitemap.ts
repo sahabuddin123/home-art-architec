@@ -1,12 +1,21 @@
 import type { MetadataRoute } from "next";
-import { ARTICLES_FALLBACK } from "@/data/extendedData";
-import { PROJECTS_DATA, SERVICES_DATA } from "@/data/siteData";
+import { fetchSiteBootstrap } from "@/lib/api";
 import { i18nConfig } from "@/lib/i18n";
 import { getSiteUrl } from "@/lib/seo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl();
-  const routes = ["", "/services", "/packages", "/projects", "/calculator", "/insights", "/about", "/contact"];
+  const { services, projects, articles } = await fetchSiteBootstrap();
+  const routes = [
+    "",
+    "/services",
+    "/packages",
+    "/projects",
+    "/calculator",
+    "/insights",
+    "/about",
+    "/contact",
+  ];
   const now = new Date();
 
   const entries: MetadataRoute.Sitemap = [];
@@ -16,8 +25,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       entries.push({
         url: `${baseUrl}/${locale}${route}`,
         lastModified: now,
-        changeFrequency: route === "" || route === "/projects" || route === "/insights" ? "weekly" : "monthly",
-        priority: route === "" ? 1.0 : 0.85,
+        changeFrequency:
+          route === "" || route === "/projects" || route === "/insights" ? "weekly" : "monthly",
+        priority: route === "" ? 1.0 : 0.88,
         alternates: {
           languages: {
             "bn-BD": `${baseUrl}/bn${route}`,
@@ -28,13 +38,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  for (const srv of SERVICES_DATA) {
+  for (const srv of services) {
     for (const locale of i18nConfig.locales) {
       entries.push({
         url: `${baseUrl}/${locale}/services/${srv.slug}`,
         lastModified: now,
         changeFrequency: "monthly",
-        priority: 0.8,
+        priority: 0.84,
         alternates: {
           languages: {
             "bn-BD": `${baseUrl}/bn/services/${srv.slug}`,
@@ -45,13 +55,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  for (const project of PROJECTS_DATA) {
+  for (const project of projects) {
     for (const locale of i18nConfig.locales) {
       entries.push({
         url: `${baseUrl}/${locale}/projects/${project.slug}`,
         lastModified: now,
         changeFrequency: "monthly",
-        priority: 0.78,
+        priority: 0.8,
         alternates: {
           languages: {
             "bn-BD": `${baseUrl}/bn/projects/${project.slug}`,
@@ -62,13 +72,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  for (const art of ARTICLES_FALLBACK) {
+  for (const art of articles) {
     for (const locale of i18nConfig.locales) {
       entries.push({
         url: `${baseUrl}/${locale}/insights/${art.slug}`,
         lastModified: now,
         changeFrequency: "monthly",
-        priority: 0.75,
+        priority: 0.78,
         alternates: {
           languages: {
             "bn-BD": `${baseUrl}/bn/insights/${art.slug}`,

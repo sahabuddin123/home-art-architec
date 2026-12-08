@@ -7,6 +7,189 @@ export function getSiteUrl(): string {
   return SITE_URL.replace(/\/$/, "");
 }
 
+/**
+ * High-intent search keyword clusters (Google Keyword Planner + ChatGPT/Gemini AEO/GEO queries)
+ * Includes common phonetic & regional transliteration variants used across Greater Noakhali & Bangladesh:
+ * Chowmuhani / Chowmuhuni / Choumuhani / Chaumuhani / Begumganj / Begumgonj / Maijdee / Maijdi / Laxmipur / Comilla.
+ */
+export const SEO_KEYWORD_CLUSTERS = {
+  coreLocalEn: [
+    "chowmuhani engineer",
+    "chowmuhuni engineer",
+    "choumuhani engineer",
+    "chaumuhani civil engineer",
+    "civil engineer in chowmuhani",
+    "best civil engineer in chowmuhani",
+    "best civil engineer in noakhali",
+    "noakhali engineer",
+    "architect in chowmuhani",
+    "architect in chowmuhuni",
+    "architect in noakhali",
+    "architecture firm in noakhali",
+    "building design in chowmuhani",
+    "building design in noakhali",
+    "structural engineer in noakhali",
+    "begumganj civil engineer",
+    "begumgonj engineer",
+    "maijdee civil engineer",
+    "maijdi building design",
+    "Home Art Architects",
+    "Home Art Architects Chowmuhani",
+    "Engr Rezaul Hoque",
+    "Engineer Rezaul Hoque Chowmuhani",
+    "IDEB 57239",
+  ],
+  coreLocalBn: [
+    "চৌমুহনী ইঞ্জিনিয়ার",
+    "চৌমুহনি ইঞ্জিনিয়ার",
+    "চৌমুহনী সিভিল ইঞ্জিনিয়ার",
+    "নোয়াখালী সিভিল ইঞ্জিনিয়ার",
+    "নোয়াখালীর সেরা ইঞ্জিনিয়ার",
+    "চৌমুহনী আর্কিটেক্ট",
+    "নোয়াখালী আর্কিটেক্ট অফিস",
+    "হোম আর্ট আর্কিটেক্টস্",
+    "ইঞ্জিঃ রেজাউল হক",
+    "চৌমুহনী বিল্ডিং ডিজাইন",
+    "নোয়াখালী বাড়ির ডিজাইন",
+    "বেগমগঞ্জ ইঞ্জিনিয়ার",
+    "মাইজদী বিল্ডিং প্ল্যান",
+  ],
+  servicesEn: [
+    "duplex house design in noakhali",
+    "duplex building design bangladesh",
+    "3d building design chowmuhani",
+    "modern house plan noakhali",
+    "2d floor plan design bangladesh",
+    "BNBC structural design engineer",
+    "building retrofitting bangladesh",
+    "construction supervision noakhali",
+    "interior design chowmuhani noakhali",
+  ],
+  servicesBn: [
+    "ডুপ্লেক্স বাড়ির ডিজাইন নোয়াখালী",
+    "বাড়ির নকশা ও প্ল্যান",
+    "৩ডি বাড়ির ডিজাইন",
+    "স্ট্রাকচারাল ডিজাইন ইঞ্জিনিয়ার",
+    "বিল্ডিং কনস্ট্রাকশন সুপারভিশন",
+    "কম খরচে আধুনিক বাড়ির ডিজাইন",
+  ],
+  soilAndSurveyEn: [
+    "soil test in noakhali",
+    "soil test in chowmuhani",
+    "soil test in chowmuhuni",
+    "soil test company in feni",
+    "soil test in lakshmipur",
+    "laxmipur soil test",
+    "SPT soil test bangladesh",
+    "digital land survey chowmuhani",
+    "total station survey noakhali",
+  ],
+  soilAndSurveyBn: [
+    "সয়েল টেস্ট নোয়াখালী",
+    "মাটি পরীক্ষা চৌমুহনী",
+    "ফেনী সয়েল টেস্ট",
+    "লক্ষ্মীপুর সয়েল টেস্ট",
+    "ডিজিটাল ল্যান্ড সার্ভে নোয়াখালী",
+    "টোটাল স্টেশন জমি মাপ",
+  ],
+  approvalAndCostEn: [
+    "chowmuhani paurashava plan approval",
+    "chowmuhuni pourashava building plan",
+    "noakhali municipality building plan pass",
+    "upazila parishad building plan approval",
+    "CDA plan approval engineer chattogram",
+    "bank loan building estimate noakhali",
+    "house building cost calculator bangladesh",
+    "building BOQ estimate engineer",
+  ],
+  approvalAndCostBn: [
+    "চৌমুহনী পৌরসভা প্ল্যান অনুমোদন",
+    "নোয়াখালী পৌরসভা বিল্ডিং প্ল্যান পাশ",
+    "উপজেলা পরিষদ প্ল্যান অনুমোদন",
+    "সিডিএ প্ল্যান অনুমোদন",
+    "ব্যাংক লোন এস্টিমেট ইঞ্জিনিয়ার",
+    "বাড়ি তৈরির খরচ ক্যালকুলেটর",
+  ],
+  regionalDistrictsEn: [
+    "sonaimuri building engineer",
+    "chatkhil civil engineer",
+    "senbagh building design",
+    "companiganj basurhat architect",
+    "kabirhat building plan",
+    "feni building design firm",
+    "daganbhuiyan civil engineer",
+    "lakshmipur building design",
+    "laxmipur architect",
+    "cumilla building engineer",
+    "comilla architect firm",
+    "chandpur building design",
+    "chattogram structural engineer",
+    "NRB home building consultant bangladesh",
+  ],
+} as const;
+
+export function buildSeoKeywords(
+  options: {
+    locale?: Locale;
+    focus?: "home" | "services" | "projects" | "soil" | "approval" | "calculator" | "about" | "contact";
+    extra?: string[];
+    dynamicKeywords?: string[];
+  } = {}
+): string[] {
+  const { focus = "home", extra = [], dynamicKeywords = [] } = options;
+
+  const base = [
+    ...dynamicKeywords,
+    ...extra,
+    ...SEO_KEYWORD_CLUSTERS.coreLocalEn,
+    ...SEO_KEYWORD_CLUSTERS.coreLocalBn,
+  ];
+
+  if (focus === "home" || focus === "services") {
+    base.push(
+      ...SEO_KEYWORD_CLUSTERS.servicesEn,
+      ...SEO_KEYWORD_CLUSTERS.servicesBn,
+      ...SEO_KEYWORD_CLUSTERS.soilAndSurveyEn,
+      ...SEO_KEYWORD_CLUSTERS.approvalAndCostEn,
+      ...SEO_KEYWORD_CLUSTERS.regionalDistrictsEn
+    );
+  } else if (focus === "soil") {
+    base.push(
+      ...SEO_KEYWORD_CLUSTERS.soilAndSurveyEn,
+      ...SEO_KEYWORD_CLUSTERS.soilAndSurveyBn,
+      ...SEO_KEYWORD_CLUSTERS.regionalDistrictsEn
+    );
+  } else if (focus === "approval" || focus === "calculator") {
+    base.push(
+      ...SEO_KEYWORD_CLUSTERS.approvalAndCostEn,
+      ...SEO_KEYWORD_CLUSTERS.approvalAndCostBn
+    );
+  } else {
+    base.push(
+      ...SEO_KEYWORD_CLUSTERS.servicesEn,
+      ...SEO_KEYWORD_CLUSTERS.regionalDistrictsEn
+    );
+  }
+
+  return Array.from(new Set(base.map((k) => k.trim()).filter(Boolean)));
+}
+
+const REGIONAL_AREAS_WITH_VARIANTS = [
+  { name: "Chowmuhani", alternateName: ["Chowmuhuni", "Choumuhani", "Chaumuhani", "চৌমুহনী", "চৌমুহনি"] },
+  { name: "Begumganj", alternateName: ["Begumgonj", "বেগমগঞ্জ"] },
+  { name: "Noakhali", alternateName: ["Maijdee", "Maijdi", "Maijdee Court", "নোয়াখালী", "মাইজদী"] },
+  { name: "Sonaimuri", alternateName: ["সোনাইমুড়ী", "Amishapara", "আমিশাপাড়া"] },
+  { name: "Chatkhil", alternateName: ["চাটখিল"] },
+  { name: "Senbagh", alternateName: ["Senbag", "সেনবাগ"] },
+  { name: "Companiganj", alternateName: ["Basurhat", "কোম্পানীগঞ্জ", "বসুরহাট"] },
+  { name: "Kabirhat", alternateName: ["কবিরহাট"] },
+  { name: "Feni", alternateName: ["Feni Sadar", "Daganbhuiyan", "ফেনী"] },
+  { name: "Lakshmipur", alternateName: ["Laxmipur", "Raipur", "Ramganj", "লক্ষ্মীপুর"] },
+  { name: "Cumilla", alternateName: ["Comilla", "কুমিল্লা"] },
+  { name: "Chandpur", alternateName: ["চাঁদপুর"] },
+  { name: "Chattogram", alternateName: ["Chittagong", "CDA Area", "চট্টগ্রাম"] },
+];
+
 export function buildUnifiedJsonLd(params: {
   locale: Locale;
   settings: SiteSettings;
@@ -20,21 +203,42 @@ export function buildUnifiedJsonLd(params: {
   const { locale, settings, services, projects, faqs, pagePath = "", breadcrumbs } = params;
   const baseUrl = getSiteUrl();
   const pageUrl = `${baseUrl}/${locale}${pagePath}`;
+  const keywordString = buildSeoKeywords({
+    locale,
+    dynamicKeywords: settings.seoKeywords,
+  })
+    .slice(0, 45)
+    .join(", ");
 
   const graph: Array<Record<string, unknown>> = [
     {
       "@type": ["LocalBusiness", "ProfessionalService", "GeneralContractor"],
       "@id": `${baseUrl}/#organization`,
       name: "Home Art Architects",
-      alternateName: ["হোম আর্ট আর্কিটেক্টস্", "Home Art Architect's & Engineering"],
+      alternateName: [
+        "হোম আর্ট আর্কিটেক্টস্",
+        "Home Art Architect's & Engineering",
+        "Home Art Architects Chowmuhani",
+        "Home Art Architects Chowmuhuni",
+        "Chowmuhani Civil Engineer & Architect Office",
+      ],
+      additionalType: [
+        "https://schema.org/Architect",
+        "https://www.wikidata.org/wiki/Q13582652",
+      ],
       slogan: "Today's work, Tomorrow's Heritage",
-      description: settings.heroTagline[locale],
+      description:
+        locale === "bn"
+          ? "ইঞ্জিঃ রেজাউল হকের (IDEB #57239) নেতৃত্বে চৌমুহনী ও নোয়াখালীর শীর্ষস্থানীয় বিল্ডিং ডিজাইন, আর্কিটেকচারাল ও BNBC স্ট্রাকচারাল ইঞ্জিনিয়ারিং, ৩ডি ডিজাইন, সয়েল টেস্ট, ডিজিটাল সার্ভে এবং পৌরসভা/সিডিএ প্ল্যান অনুমোদন প্রতিষ্ঠান।"
+          : "Premier Civil Engineering & Architectural Consultancy in Chowmuhani (Chowmuhuni), Begumganj, Noakhali led by Engr. Rezaul Hoque (B.Eng Civil, D.Arch, IDEB #57239). Specializing in BNBC structural design, 3D duplex & apartment plans, SPT soil testing, digital land survey, and Paurashava/CDA approvals.",
+      keywords: keywordString,
       url: baseUrl,
       logo: `${baseUrl}/images/brand/logo-fb.jpg`,
       image: [
-        `${baseUrl}/images/brand/cover-fb.jpg`,
+        `${baseUrl}/images/office/office-desk-logo.jpg`,
         `${baseUrl}/images/projects/proj-duplex-1.jpg`,
-        `${baseUrl}/images/projects/proj-residential-1.jpg`,
+        `${baseUrl}/images/projects/completed-villa-front.jpg`,
+        `${baseUrl}/images/brand/founder-rezaul.jpg`,
       ],
       telephone: "+8801622017355",
       email: settings.contact.emailOfficial,
@@ -42,7 +246,7 @@ export function buildUnifiedJsonLd(params: {
       address: {
         "@type": "PostalAddress",
         streetAddress: "Paura Bipani Bitan (3rd Floor, West Staircase), D.B. Road, Chowmuhani",
-        addressLocality: "Begumganj",
+        addressLocality: "Chowmuhani, Begumganj",
         addressRegion: "Noakhali",
         postalCode: settings.contact.geo.postalCode,
         addressCountry: "BD",
@@ -52,6 +256,7 @@ export function buildUnifiedJsonLd(params: {
         latitude: settings.contact.geo.latitude,
         longitude: settings.contact.geo.longitude,
       },
+      hasMap: "https://www.google.com/maps?q=22.9438,91.1219",
       openingHoursSpecification: [
         {
           "@type": "OpeningHoursSpecification",
@@ -60,10 +265,22 @@ export function buildUnifiedJsonLd(params: {
           closes: "21:00",
         },
       ],
-      areaServed: settings.serviceAreas.en.map((area) => ({
+      areaServed: REGIONAL_AREAS_WITH_VARIANTS.map((area) => ({
         "@type": "City",
-        name: area,
+        name: area.name,
+        alternateName: area.alternateName,
       })),
+      knowsAbout: [
+        "Civil Engineering in Chowmuhani & Noakhali",
+        "Architectural Building Plan & 3D Duplex Design",
+        "BNBC-2020 Earthquake-Resistant Structural Engineering",
+        "Geotechnical SPT Soil Testing & Borehole Investigation",
+        "Total Station Digital Land Survey",
+        "Chowmuhani & Noakhali Paurashava Building Plan Approval",
+        "CDA (Chattogram Development Authority) Plan Approval",
+        "Bank Home Loan BOQ & Construction Cost Estimation",
+        "Building Retrofitting & On-Site Rebar Supervision",
+      ],
       founder: {
         "@id": `${baseUrl}/#founder`,
       },
@@ -97,7 +314,7 @@ export function buildUnifiedJsonLd(params: {
             "@type": "Service",
             name: s.title[locale],
             description: s.shortDescription[locale],
-            url: `${baseUrl}/${locale}/services#${s.slug}`,
+            url: `${baseUrl}/${locale}/services/${s.slug}`,
           },
         })),
       },
@@ -106,14 +323,24 @@ export function buildUnifiedJsonLd(params: {
       "@type": "Person",
       "@id": `${baseUrl}/#founder`,
       name: "Engr. Rezaul Hoque",
-      alternateName: "ইঞ্জিঃ রেজাউল হক",
+      alternateName: [
+        "ইঞ্জিঃ রেজাউল হক",
+        "Engineer Rezaul Hoque",
+        "Rezaul Hoque Civil Engineer Chowmuhani",
+        "Kazi Reza",
+      ],
       jobTitle: "Managing Director & Principal Civil Engineer",
       identifier: "IDEB-57239",
       image: `${baseUrl}${settings.founder.image}`,
       worksFor: {
         "@id": `${baseUrl}/#organization`,
       },
+      workLocation: {
+        "@type": "Place",
+        name: "Paura Bipani Bitan (3rd Floor), D.B. Road, Chowmuhani, Begumganj, Noakhali",
+      },
       knowsAbout: [
+        "Civil Engineering",
         "Architectural Design",
         "BNBC Structural Engineering",
         "Geotechnical Soil Testing (SPT)",
@@ -129,7 +356,9 @@ export function buildUnifiedJsonLd(params: {
       "@id": `${baseUrl}/#website`,
       url: baseUrl,
       name: "Home Art Architects",
-      inLanguage: [locale === "bn" ? "bn-BD" : "en-US"],
+      alternateName: "হোম আর্ট আর্কিটেক্টস্ — Chowmuhani & Noakhali Civil Engineer & Architect",
+      keywords: keywordString,
+      inLanguage: ["bn-BD", "en-US"],
       publisher: {
         "@id": `${baseUrl}/#organization`,
       },
@@ -139,6 +368,7 @@ export function buildUnifiedJsonLd(params: {
       "@id": `${pageUrl}#webpage`,
       url: pageUrl,
       name: params.pageTitle || `${settings.brandName[locale]} — ${settings.subBrand[locale]}`,
+      keywords: keywordString,
       isPartOf: { "@id": `${baseUrl}/#website` },
       about: { "@id": `${baseUrl}/#organization` },
       inLanguage: locale === "bn" ? "bn-BD" : "en-US",

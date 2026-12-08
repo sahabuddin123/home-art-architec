@@ -4,7 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { AnalyticsScripts } from "@/components/analytics/AnalyticsScripts";
 import { fetchSiteBootstrap } from "@/lib/api";
-import { getSiteUrl } from "@/lib/seo";
+import { buildSeoKeywords, getSiteUrl } from "@/lib/seo";
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-body",
@@ -37,11 +37,12 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "Home Art Architects | হোম আর্ট আর্কিটেক্টস্ — স্থাপত্য ও প্রকৌশল পরামর্শ",
+    default: "Home Art Architects | Civil Engineer & Building Design in Chowmuhani, Noakhali",
     template: "%s | Home Art Architects",
   },
   description:
-    "Home Art Architects (Engr. Rezaul Hoque, IDEB #57239) — Premier Architectural Design, BNBC Structural Engineering, 3D Exterior/Interior, Soil Test, Digital Survey & Municipality/CDA Plan Approval in Chowmuhani, Noakhali.",
+    "Home Art Architects (Engr. Rezaul Hoque, IDEB #57239) — Best Civil Engineer & Architect in Chowmuhani (Chowmuhuni), Begumganj, Noakhali for 3D Building Design, BNBC Structural Engineering, Soil Test, Digital Survey & Paurashava/CDA Plan Approval.",
+  keywords: buildSeoKeywords({ focus: "home" }),
   applicationName: "Home Art Architects",
   authors: [{ name: "Engr. Rezaul Hoque", url: "https://www.facebook.com/kazi.reza.1690" }],
   creator: "Home Art Architects",
@@ -71,6 +72,10 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`${plusJakarta.variable} ${hindSiliguri.variable} ${cinzel.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="AI & LLM Summary" />
+        <link rel="alternate" type="text/plain" href="/llms-full.txt" title="AI Full Knowledge Dossier" />
+      </head>
       <body className="flex min-h-full flex-col bg-background text-foreground selection:bg-primary selection:text-white">
         {settings.tracking.gtmId && (
           <noscript>

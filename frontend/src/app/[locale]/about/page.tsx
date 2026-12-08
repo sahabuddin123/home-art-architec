@@ -6,7 +6,7 @@ import { OfficeAndHandoverShowcase } from "@/components/sections/OfficeAndHandov
 import { UI_DICTIONARY } from "@/data/siteData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -19,8 +19,8 @@ export async function generateMetadata({
 
   const title =
     locale === "bn"
-      ? "আমাদের সম্পর্কে ও ইঞ্জিঃ রেজাউল হক (IDEB #57239) | হোম আর্ট আর্কিটেক্টস্"
-      : "About Home Art Architects & Engr. Rezaul Hoque (IDEB #57239)";
+      ? "ইঞ্জিঃ রেজাউল হক (IDEB #57239) — সিভিল ইঞ্জিনিয়ার ও আর্কিটেক্ট, চৌমুহনী"
+      : "Engr. Rezaul Hoque (IDEB #57239) — Civil Engineer & Architect in Chowmuhani, Noakhali";
 
   const description =
     locale === "bn"
@@ -30,6 +30,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    keywords: buildSeoKeywords({ locale, focus: "about" }),
     alternates: {
       canonical: `${baseUrl}/${locale}/about`,
       languages: {

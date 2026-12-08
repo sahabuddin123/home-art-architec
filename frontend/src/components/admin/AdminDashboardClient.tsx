@@ -1411,6 +1411,28 @@ export function AdminDashboardClient() {
                   </div>
                 </div>
 
+                {/* Dynamic SEO & AI Search Keywords (Google / ChatGPT / Gemini) */}
+                <div>
+                  <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-primary">
+                    Google, ChatGPT & Gemini Target SEO Keywords (Comma separated)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={(generalForm.seoKeywords || []).join(", ")}
+                    onChange={(e) =>
+                      setGeneralForm({
+                        ...generalForm,
+                        seoKeywords: e.target.value
+                          .split(",")
+                          .map((k) => k.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                    placeholder="chowmuhani engineer, chowmuhuni engineer, architect in noakhali, soil test noakhali..."
+                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-xs leading-relaxed"
+                  />
+                </div>
+
                 <button
                   type="submit"
                   className="cursor-pointer rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-blue-800"

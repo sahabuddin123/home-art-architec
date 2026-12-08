@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { UI_DICTIONARY } from "@/data/siteData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
 import { ProjectPortfolioGrid } from "@/components/sections/ProjectPortfolioGrid";
 
 export async function generateMetadata({
@@ -16,8 +16,8 @@ export async function generateMetadata({
 
   const title =
     locale === "bn"
-      ? "প্রজেক্ট পোর্টফোলিও ও ৩ডি ডিজাইন গ্যালারি | হোম আর্ট আর্কিটেক্টস্"
-      : "Architectural Portfolio & Construction Supervision Projects | Home Art Architects";
+      ? "প্রজেক্ট পোর্টফোলিও, ডুপ্লেক্স ও বিল্ডিং ডিজাইন গ্যালারি — চৌমুহনী, নোয়াখালী"
+      : "Building Design Portfolio, Duplexes & Site Supervision in Noakhali";
 
   const description =
     locale === "bn"
@@ -27,6 +27,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    keywords: buildSeoKeywords({ locale, focus: "projects" }),
     alternates: {
       canonical: `${baseUrl}/${locale}/projects`,
       languages: {

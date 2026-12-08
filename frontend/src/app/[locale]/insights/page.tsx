@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, BookOpen, Clock, UserCheck } from "lucide-react";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -17,8 +17,8 @@ export async function generateMetadata({
 
   const title =
     locale === "bn"
-      ? "ইঞ্জিনিয়ারিং গাইড, সয়েল টেস্ট ও বাড়ি নির্মাণ পরামর্শ | হোম আর্ট আর্কিটেক্টস্"
-      : "Civil Engineering Insights, Soil Test & Building Approval Guides | Home Art Architects";
+      ? "সয়েল টেস্ট, প্ল্যান অনুমোদন ও বাড়ি নির্মাণ গাইড — নোয়াখালী"
+      : "Soil Test, Paurashava Plan Approval & Civil Engineering Guides";
 
   const description =
     locale === "bn"
@@ -28,6 +28,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    keywords: buildSeoKeywords({ locale, focus: "soil" }),
     alternates: {
       canonical: `${baseUrl}/${locale}/insights`,
       languages: {

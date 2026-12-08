@@ -146,6 +146,10 @@ export async function fetchSiteBootstrap(): Promise<BootstrapPayload> {
         },
       },
       serviceAreas: general.serviceAreas || DEFAULT_SITE_SETTINGS.serviceAreas,
+      seoKeywords:
+        Array.isArray(general.seoKeywords) && general.seoKeywords.length > 0
+          ? general.seoKeywords
+          : DEFAULT_SITE_SETTINGS.seoKeywords,
       stats: Array.isArray(general.stats) && general.stats.length > 0 ? general.stats : DEFAULT_SITE_SETTINGS.stats,
       tracking: {
         ...DEFAULT_SITE_SETTINGS.tracking,

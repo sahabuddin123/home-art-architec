@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { UI_DICTIONARY } from "@/data/siteData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
 import { CostEstimator } from "@/components/sections/CostEstimator";
 
 export async function generateMetadata({
@@ -16,8 +16,8 @@ export async function generateMetadata({
 
   const title =
     locale === "bn"
-      ? "বাড়ি নির্মাণের খরচ ও মালামাল ক্যালকুলেটর (BOQ) | হোম আর্ট আর্কিটেক্টস্"
-      : "Bangladesh Building Construction Cost & Material Estimator | Home Art Architects";
+      ? "বাড়ি নির্মাণের খরচ ও রড-সিমেন্ট ক্যালকুলেটর (শতক/কাঠা/বর্গফুট)"
+      : "Bangladesh House Building Cost & BOQ Material Calculator (2026)";
 
   const description =
     locale === "bn"
@@ -27,6 +27,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    keywords: buildSeoKeywords({ locale, focus: "calculator" }),
     alternates: {
       canonical: `${baseUrl}/${locale}/calculator`,
       languages: {

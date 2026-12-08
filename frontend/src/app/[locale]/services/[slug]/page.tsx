@@ -15,7 +15,7 @@ import {
 import { SERVICES_DATA } from "@/data/siteData";
 import { fetchServiceBySlug, fetchSiteBootstrap } from "@/lib/api";
 import { i18nConfig, isValidLocale, type Locale } from "@/lib/i18n";
-import { getSiteUrl } from "@/lib/seo";
+import { buildSeoKeywords, getSiteUrl } from "@/lib/seo";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 import { LeadConsultationForm } from "@/components/sections/LeadConsultationForm";
 
@@ -41,9 +41,24 @@ export async function generateMetadata({
 
   if (!service) return { title: "Service Not Found" };
 
+  const focus =
+    service.category === "testing"
+      ? "soil"
+      : service.category === "approval"
+        ? "approval"
+        : "services";
+
   return {
-    title: `${service.title[locale]} | Home Art Architects`,
+    title:
+      locale === "bn"
+        ? `${service.title.bn} — চৌমুহনী, নোয়াখালী`
+        : `${service.title.en} in Chowmuhani, Noakhali`,
     description: service.fullDescription[locale],
+    keywords: buildSeoKeywords({
+      locale,
+      focus,
+      extra: [service.title.en, service.title.bn, `${service.title.en} Noakhali`, `${service.title.en} Chowmuhani`],
+    }),
     alternates: {
       canonical: `${baseUrl}/${locale}/services/${service.slug}`,
       languages: {

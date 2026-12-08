@@ -15,7 +15,7 @@ import {
 import { UI_DICTIONARY } from "@/data/siteData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 import { OfficeAndHandoverShowcase } from "@/components/sections/OfficeAndHandoverShowcase";
 import { ProjectPortfolioGrid } from "@/components/sections/ProjectPortfolioGrid";
@@ -31,19 +31,26 @@ export async function generateMetadata({
   const locale: Locale = isValidLocale(raw) ? raw : "bn";
   const baseUrl = getSiteUrl();
 
+  const { settings } = await fetchSiteBootstrap();
+
   const title =
     locale === "bn"
-      ? "হোম আর্ট আর্কিটেক্টস্ (Home Art Architects) | স্থাপত্য ও প্রকৌশল পরামর্শ — চৌমুহনী, নোয়াখালী"
-      : "Home Art Architects | Architectural & BNBC Structural Engineering — Chowmuhani, Noakhali";
+      ? "হোম আর্ট আর্কিটেক্টস্ | চৌমুহনী ও নোয়াখালীর বিল্ডিং ডিজাইন, সিভিল ইঞ্জিনিয়ার ও সয়েল টেস্ট"
+      : "Civil Engineer & Architect in Chowmuhani, Noakhali — 3D Building Design & Soil Test";
 
   const description =
     locale === "bn"
-      ? "ইঞ্জিঃ রেজাউল হকের (IDEB: 57239) তত্ত্বাবধানে নোয়াখালী, চৌমুহনী, ফেনী, লক্ষ্মীপুর ও চট্টগ্রামে বিল্ডিং প্ল্যান, আর্কিটেকচারাল ও স্ট্রাকচারাল ডিজাইন, ৩ডি ভিউ, সয়েল টেস্ট ও পৌরসভা/সিডিএ অনুমোদন সেবা।"
-      : "Led by Engr. Rezaul Hoque (IDEB #57239) at Paura Bipani Bitan, Chowmuhani, Noakhali. Offering 3D architectural design, BNBC structural engineering, SPT soil testing, digital land survey, and Paurashava/CDA plan approvals.";
+      ? "ইঞ্জিঃ রেজাউল হকের (IDEB #57239) তত্ত্বাবধানে চৌমুহনী ও নোয়াখালীতে বিল্ডিং প্ল্যান, ডুপ্লেক্স ও বহুতল ভবনের ৩ডি ডিজাইন, BNBC স্ট্রাকচারাল ডিজাইন, সয়েল টেস্ট, ডিজিটাল সার্ভে ও পৌরসভা/সিডিএ অনুমোদন।"
+      : "Looking for the best civil engineer or architect in Chowmuhani (Chowmuhuni) & Noakhali? Engr. Rezaul Hoque (IDEB #57239) delivers 3D duplex & apartment design, BNBC structural engineering, SPT soil testing & Paurashava/CDA approvals.";
 
   return {
     title,
     description,
+    keywords: buildSeoKeywords({
+      locale,
+      focus: "home",
+      dynamicKeywords: settings.seoKeywords,
+    }),
     alternates: {
       canonical: `${baseUrl}/${locale}`,
       languages: {

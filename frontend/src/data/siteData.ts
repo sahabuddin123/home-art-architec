@@ -104,6 +104,7 @@ export interface SiteSettings {
     bn: string[];
     en: string[];
   };
+  seoKeywords?: string[];
   tracking: {
     gtmId: string;
     ga4Id: string;
@@ -212,6 +213,26 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       "Chandpur",
     ],
   },
+  seoKeywords: [
+    "chowmuhani engineer",
+    "chowmuhuni engineer",
+    "choumuhani engineer",
+    "civil engineer in chowmuhani",
+    "best civil engineer in noakhali",
+    "architect in chowmuhani",
+    "architect in noakhali",
+    "building design in noakhali",
+    "duplex house design noakhali",
+    "soil test in noakhali",
+    "soil test in chowmuhani",
+    "digital land survey noakhali",
+    "chowmuhani paurashava plan approval",
+    "bank loan building estimate noakhali",
+    "চৌমুহনী ইঞ্জিনিয়ার",
+    "নোয়াখালী সিভিল ইঞ্জিনিয়ার",
+    "চৌমুহনী বিল্ডিং ডিজাইন",
+    "সয়েল টেস্ট নোয়াখালী",
+  ],
   tracking: {
     gtmId: process.env.NEXT_PUBLIC_GTM_ID || "GTM-HOMEART",
     ga4Id: process.env.NEXT_PUBLIC_GA4_ID || "G-HOMEARTBD1",

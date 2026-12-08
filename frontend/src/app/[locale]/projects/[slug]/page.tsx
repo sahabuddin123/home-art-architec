@@ -6,7 +6,7 @@ import { InteractiveGallery } from "@/components/ui/InteractiveGallery";
 import { PROJECTS_DATA } from "@/data/siteData";
 import { fetchProjectBySlug, fetchSiteBootstrap } from "@/lib/api";
 import { i18nConfig, isValidLocale, type Locale } from "@/lib/i18n";
-import { getSiteUrl } from "@/lib/seo";
+import { buildSeoKeywords, getSiteUrl } from "@/lib/seo";
 
 export function generateStaticParams() {
   const params: Array<{ locale: string; slug: string }> = [];
@@ -35,6 +35,11 @@ export async function generateMetadata({
   return {
     title: project.title[locale],
     description: project.summary[locale],
+    keywords: buildSeoKeywords({
+      locale,
+      focus: project.category === "geotechnical" ? "soil" : "projects",
+      extra: [project.title.en, project.title.bn, project.location.en, project.location.bn],
+    }),
     alternates: {
       canonical: `${baseUrl}/${locale}/projects/${project.slug}`,
       languages: {

@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2, Globe2, Sparkles } from "lucide-react";
 import { ENGINEERING_WORKFLOW } from "@/data/extendedData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -17,8 +17,8 @@ export async function generateMetadata({
 
   const title =
     locale === "bn"
-      ? "বিল্ডিং ডিজাইন প্যাকেজ, ড্রয়িং ফি ও ৬-ধাপের ওয়ার্কফ্লো | হোম আর্ট আর্কিটেক্টস্"
-      : "Architectural & Structural Design Packages & Pricing | Home Art Architects";
+      ? "বিল্ডিং ডিজাইন ফি ও ড্রয়িং প্যাকেজ — চৌমুহনী, নোয়াখালী"
+      : "Building Design Packages & Per-Sq.Ft Fees in Chowmuhani, Noakhali";
 
   const description =
     locale === "bn"
@@ -28,6 +28,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    keywords: buildSeoKeywords({ locale, focus: "approval" }),
     alternates: {
       canonical: `${baseUrl}/${locale}/packages`,
       languages: {

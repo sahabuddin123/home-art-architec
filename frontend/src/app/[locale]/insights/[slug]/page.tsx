@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Calendar, CheckCircle2, Clock, UserCheck } from 
 import { ARTICLES_FALLBACK } from "@/data/extendedData";
 import { fetchArticleBySlug, fetchSiteBootstrap } from "@/lib/api";
 import { i18nConfig, isValidLocale, type Locale } from "@/lib/i18n";
-import { getSiteUrl } from "@/lib/seo";
+import { buildSeoKeywords, getSiteUrl } from "@/lib/seo";
 
 export function generateStaticParams() {
   const params: Array<{ locale: string; slug: string }> = [];
@@ -33,6 +33,11 @@ export async function generateMetadata({
   return {
     title: article.title[locale],
     description: article.excerpt[locale],
+    keywords: buildSeoKeywords({
+      locale,
+      focus: article.category === "soil" ? "soil" : article.category === "approval" ? "approval" : "services",
+      extra: [article.title.en, article.title.bn],
+    }),
     alternates: {
       canonical: `${baseUrl}/${locale}/insights/${article.slug}`,
       languages: {
