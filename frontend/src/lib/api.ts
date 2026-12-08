@@ -33,6 +33,14 @@ export interface DynamicUiContent {
     bn: string;
     en: string;
   };
+  officeGallery?: Array<{
+    src: string;
+    caption: LocalizedText;
+  }>;
+  handoverGallery?: Array<{
+    src: string;
+    caption: LocalizedText;
+  }>;
 }
 
 export interface DynamicCalculatorRates {

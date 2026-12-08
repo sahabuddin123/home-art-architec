@@ -1,5 +1,6 @@
 # Local binaries & OS artifacts
 .redis-bin/
+*.rdb
 .playwright-mcp/
 .DS_Store
 Thumbs.db

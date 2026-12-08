@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Building, MapPin } from "lucide-react";
+import { ArrowUpRight, Building, Images, MapPin } from "lucide-react";
 import { useState } from "react";
 import type { ProjectItem } from "@/data/siteData";
 import type { Locale } from "@/lib/i18n";
@@ -21,8 +21,8 @@ export function ProjectPortfolioGrid({
     { key: "all", label: locale === "bn" ? "সব প্রজেক্ট" : "All Projects" },
     { key: "residential", label: locale === "bn" ? "আবাসিক ভবন" : "Residential" },
     { key: "duplex", label: locale === "bn" ? "ডুপ্লেক্স ও ভিলা" : "Duplex & Villa" },
-    { key: "supervision", label: locale === "bn" ? "বাণিজ্যিক সুপারভিশন" : "Commercial Supervision" },
-    { key: "geotechnical", label: locale === "bn" ? "সয়েল টেস্ট" : "Soil Test (SPT)" },
+    { key: "supervision", label: locale === "bn" ? "সাইট ও কমার্শিয়াল সুপারভিশন" : "Site & Commercial Supervision" },
+    { key: "geotechnical", label: locale === "bn" ? "সয়েল টেস্ট ও সার্ভে" : "Soil Test & Survey" },
   ];
 
   const visibleProjects =
@@ -97,6 +97,14 @@ export function ProjectPortfolioGrid({
                       : "Completed"}
                 </span>
               </div>
+              {project.gallery && project.gallery.length > 1 && (
+                <div className="absolute top-3 right-3">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-950/80 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
+                    <Images className="h-3 w-3 text-amber-400" aria-hidden="true" />
+                    <span>{project.gallery.length}</span>
+                  </span>
+                </div>
+              )}
               <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between text-xs text-white">
                 <span className="inline-flex items-center gap-1 font-medium">
                   <MapPin className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />

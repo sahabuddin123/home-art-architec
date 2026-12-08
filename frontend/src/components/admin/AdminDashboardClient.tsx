@@ -183,6 +183,7 @@ export function AdminDashboardClient() {
     title_bn: "",
     title_en: "",
     icon: "Building2",
+    image: "/images/projects/proj-duplex-1.jpg",
     category: "design",
     short_description_bn: "",
     short_description_en: "",
@@ -216,6 +217,7 @@ export function AdminDashboardClient() {
     structural_system_en: "",
     status: "completed",
     image: "/images/projects/proj-duplex-1.jpg",
+    gallery_text: "",
     summary_bn: "",
     summary_en: "",
     challenge_bn: "",
@@ -1443,6 +1445,7 @@ export function AdminDashboardClient() {
                       title_bn: "",
                       title_en: "",
                       icon: "Building2",
+                      image: "/images/projects/proj-duplex-1.jpg",
                       category: "design",
                       short_description_bn: "",
                       short_description_en: "",
@@ -1532,6 +1535,35 @@ export function AdminDashboardClient() {
                       </option>
                     ))}
                   </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-bold">Service Cover Photo (URL or Upload)</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="/images/projects/proj-duplex-1.jpg"
+                      value={srvForm.image}
+                      onChange={(e) => setSrvForm({ ...srvForm, image: e.target.value })}
+                      className="flex-1 rounded-xl border border-border bg-background px-3.5 py-2 text-xs"
+                    />
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-xs font-bold text-white hover:bg-orange-700">
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>{uploadingMedia ? "..." : "Upload"}</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (f) {
+                            const url = await handleUploadImageFile(f, "services");
+                            if (url) setSrvForm({ ...srvForm, image: url });
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -1634,6 +1666,7 @@ export function AdminDashboardClient() {
                             title_bn: s.title.bn,
                             title_en: s.title.en,
                             icon: s.icon || "Building2",
+                            image: s.image || "/images/projects/proj-duplex-1.jpg",
                             category: s.category || "design",
                             short_description_bn: s.shortDescription.bn,
                             short_description_en: s.shortDescription.en,
@@ -1678,9 +1711,17 @@ export function AdminDashboardClient() {
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
+                  const galleryLines = prjForm.gallery_text
+                    .split("\n")
+                    .map((u) => u.trim())
+                    .filter(Boolean);
+                  const prjPayload = {
+                    ...prjForm,
+                    gallery: galleryLines.length > 0 ? galleryLines : [prjForm.image],
+                  };
                   const ok = editingProjectId
-                    ? await apiRequest(`projects/${editingProjectId}`, "PUT", prjForm)
-                    : await apiRequest("projects", "POST", prjForm);
+                    ? await apiRequest(`projects/${editingProjectId}`, "PUT", prjPayload)
+                    : await apiRequest("projects", "POST", prjPayload);
 
                   if (ok && token) {
                     notify(editingProjectId ? "Project updated!" : "New portfolio project published!");
@@ -1689,6 +1730,7 @@ export function AdminDashboardClient() {
                       ...prjForm,
                       title_bn: "",
                       title_en: "",
+                      gallery_text: "",
                       summary_bn: "",
                       summary_en: "",
                       challenge_bn: "",
@@ -1829,6 +1871,44 @@ export function AdminDashboardClient() {
                   </div>
                 </div>
 
+                <div>
+                  <div className="mb-1 flex items-center justify-between">
+                    <label className="block text-xs font-bold">
+                      Multi-Photo Gallery (One Image URL per line)
+                    </label>
+                    <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary hover:bg-primary/20">
+                      <Upload className="h-3 w-3" />
+                      <span>+ Upload to Gallery</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (f) {
+                            const url = await handleUploadImageFile(f, "projects");
+                            if (url) {
+                              setPrjForm((prev) => ({
+                                ...prev,
+                                gallery_text: prev.gallery_text
+                                  ? `${prev.gallery_text}\n${url}`
+                                  : `${prev.image}\n${url}`,
+                              }));
+                            }
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                  <textarea
+                    rows={3}
+                    placeholder="/images/projects/proj-duplex-1.jpg&#10;/images/projects/luxury-stair-interior.jpg"
+                    value={prjForm.gallery_text}
+                    onChange={(e) => setPrjForm({ ...prjForm, gallery_text: e.target.value })}
+                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 font-mono text-xs"
+                  />
+                </div>
+
                 <div className="grid gap-3 sm:grid-cols-2">
                   <textarea
                     rows={3}
@@ -1894,6 +1974,7 @@ export function AdminDashboardClient() {
                             structural_system_en: p.structuralSystem?.en || "",
                             status: p.status || "completed",
                             image: p.image,
+                            gallery_text: Array.isArray(p.gallery) ? p.gallery.join("\n") : p.image,
                             summary_bn: p.summary.bn,
                             summary_en: p.summary.en,
                             challenge_bn: p.challenge?.bn || "",

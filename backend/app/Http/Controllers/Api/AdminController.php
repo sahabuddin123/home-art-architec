@@ -365,6 +365,7 @@ class AdminController extends Controller
             'title_bn' => ['required', 'string', 'max:200'],
             'title_en' => ['required', 'string', 'max:200'],
             'icon' => ['nullable', 'string', 'max:50'],
+            'image' => ['nullable', 'string', 'max:500'],
             'category' => ['required', 'string', 'in:design,engineering,testing,approval'],
             'short_description_bn' => ['required', 'string', 'max:1000'],
             'short_description_en' => ['required', 'string', 'max:1000'],
@@ -389,6 +390,7 @@ class AdminController extends Controller
 
         $attrs = [
             'icon' => strip_tags($validated['icon'] ?? 'Building2'),
+            'image' => ! empty($validated['image']) ? strip_tags($validated['image']) : '/images/projects/proj-duplex-1.jpg',
             'category' => $validated['category'],
             'title_bn' => strip_tags($validated['title_bn']),
             'title_en' => strip_tags($validated['title_en']),

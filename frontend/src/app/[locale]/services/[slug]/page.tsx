@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -181,6 +182,34 @@ export default async function ServiceDetailPage({
 
       <section className="py-14 sm:py-20">
         <div className="mx-auto max-w-6xl space-y-14 px-4 sm:px-6">
+          {/* Authentic Field / Blueprint Photo Banner */}
+          {service.image && (
+            <div className="relative aspect-21/9 min-h-[240px] w-full overflow-hidden rounded-3xl border border-border bg-muted shadow-md">
+              <Image
+                src={service.image}
+                alt={service.title[locale]}
+                fill
+                priority
+                sizes="(max-width: 1200px) 100vw, 1150px"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+              <div className="absolute right-5 bottom-5 left-5 flex flex-wrap items-center justify-between gap-2 text-white">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                    {locale === "bn"
+                      ? "হোম আর্ট আর্কিটেক্টস্ — বাস্তব প্রজেক্ট ও অফিস কার্যক্রম"
+                      : "Home Art Architects — Authentic Field & Blueprint Execution"}
+                  </p>
+                  <p className="text-base font-extrabold sm:text-lg">{service.title[locale]}</p>
+                </div>
+                <span className="rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold backdrop-blur-md">
+                  IDEB Certified #57239
+                </span>
+              </div>
+            </div>
+          )}
+
           {/* Deliverables, Workflow Steps & Required Docs */}
           <div className="grid gap-8 lg:grid-cols-3">
             {/* Deliverables */}

@@ -9,6 +9,7 @@ export interface ServiceItem {
   id: string;
   slug: string;
   icon: string;
+  image?: string;
   category: "design" | "engineering" | "testing" | "approval";
   title: LocalizedText;
   shortDescription: LocalizedText;
@@ -76,6 +77,7 @@ export interface SiteSettings {
     idebNo: string;
     experienceNote: LocalizedText;
     image: string;
+    siteImage?: string;
     facebookProfile: string;
   };
   contact: {
@@ -150,6 +152,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       en: "Project Engineer at Mukut Development & Construction Ltd. Extensive track record leading residential, duplex, and large commercial construction across Greater Noakhali, Feni, Lakshmipur, Cumilla & Chattogram.",
     },
     image: "/images/brand/founder-rezaul.jpg",
+    siteImage: "/images/brand/founder-site.jpg",
     facebookProfile: "https://www.facebook.com/kazi.reza.1690",
   },
   contact: {
@@ -240,6 +243,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "srv-1",
     slug: "building-plan-layout",
     icon: "Compass",
+    image: "/images/handover/handover-2.jpg",
     category: "design",
     title: { bn: "বিল্ডিং-এর প্ল্যান ও ফ্লোর লেআউট", en: "Building Plan & Floor Layout" },
     shortDescription: {
@@ -261,6 +265,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "srv-2",
     slug: "architectural-design",
     icon: "Building2",
+    image: "/images/projects/proj-duplex-1.jpg",
     category: "design",
     title: { bn: "আর্কিটেকচারাল ডিজাইন", en: "Architectural Design" },
     shortDescription: {
@@ -282,6 +287,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "srv-3",
     slug: "structural-design",
     icon: "Layers",
+    image: "/images/projects/foundation-column-cage.jpg",
     category: "engineering",
     title: { bn: "স্ট্রাকচারাল ডিজাইন (BNBC কোড)", en: "Structural Design (BNBC Compliant)" },
     shortDescription: {
@@ -303,6 +309,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "srv-4",
     slug: "interior-exterior-3d-design",
     icon: "Sparkles",
+    image: "/images/projects/luxury-stair-interior.jpg",
     category: "design",
     title: { bn: "ইন্টেরিয়র ও এক্সটেরিয়র (3D) ডিজাইন", en: "Interior & Exterior 3D Visualization" },
     shortDescription: {
@@ -324,6 +331,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "srv-5",
     slug: "building-retrofitting-work",
     icon: "ShieldCheck",
+    image: "/images/projects/multistorey-commercial-frame.jpg",
     category: "engineering",
     title: { bn: "বিল্ডিং রেট্রোফিটিং ওয়ার্ক", en: "Building Retrofitting & Strengthening" },
     shortDescription: {
@@ -345,6 +353,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "srv-6",
     slug: "consultancy-and-construction",
     icon: "HardHat",
+    image: "/images/projects/slab-rebar-client-visit.jpg",
     category: "engineering",
     title: { bn: "কনসালটেন্ট ও কনস্ট্রাকশন সুপারভিশন", en: "Engineering Consultancy & Construction" },
     shortDescription: {
@@ -366,6 +375,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "srv-7",
     slug: "anchoring-epoxy-core-cutting",
     icon: "Wrench",
+    image: "/images/projects/foundation-footing-grid-1.jpg",
     category: "engineering",
     title: { bn: "বিল্ডিং অ্যাঙ্করিং, ইপোক্সি ও কোর কাটিং", en: "Rebar Anchoring, Epoxy & Core Cutting" },
     shortDescription: {
@@ -387,6 +397,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "srv-8",
     slug: "waterproofing-and-heatproofing",
     icon: "Droplets",
+    image: "/images/projects/completed-villa-front.jpg",
     category: "engineering",
     title: { bn: "ওয়াটার প্রুফিং ও হিট প্রুফিং", en: "Waterproofing & Thermal Heatproofing" },
     shortDescription: {
@@ -408,6 +419,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "srv-9",
     slug: "soil-test-geotechnical",
     icon: "Activity",
+    image: "/images/projects/soil-test-rig-tripod.jpg",
     category: "testing",
     title: { bn: "সয়েল টেস্ট (মাটি পরীক্ষা)", en: "Geotechnical Soil Testing (SPT)" },
     shortDescription: {
@@ -429,6 +441,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "srv-10",
     slug: "digital-land-survey",
     icon: "MapPin",
+    image: "/images/projects/digital-survey-total-station.jpg",
     category: "testing",
     title: { bn: "ডিজিটাল ল্যান্ড সার্ভে", en: "Digital Land & Topographic Survey" },
     shortDescription: {
@@ -450,6 +463,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "srv-11",
     slug: "cost-estimating-boq",
     icon: "Calculator",
+    image: "/images/handover/handover-6.jpg",
     category: "approval",
     title: { bn: "বিল্ডিং এস্টিমেটিং ও BOQ", en: "Construction Cost Estimating & BOQ" },
     shortDescription: {
@@ -471,6 +485,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "srv-12",
     slug: "cda-plan-approval",
     icon: "FileCheck2",
+    image: "/images/projects/multistorey-7f-front.jpg",
     category: "approval",
     title: { bn: "সি.ডি.এ (CDA) প্ল্যান অনুমোদন", en: "CDA Building Plan Approval" },
     shortDescription: {
@@ -492,6 +507,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "srv-13",
     slug: "paurashava-upazila-plan-approval",
     icon: "Landmark",
+    image: "/images/handover/handover-1.jpg",
     category: "approval",
     title: { bn: "পৌরসভা ও উপজেলা পরিষদ প্ল্যান অনুমোদন", en: "Municipality (Paurashava) & Upazila Plan Approval" },
     shortDescription: {
@@ -513,6 +529,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "srv-14",
     slug: "bank-loan-estimate-preparation",
     icon: "Banknote",
+    image: "/images/handover/handover-7.jpg",
     category: "approval",
     title: { bn: "ব্যাংক লোনের জন্য এস্টিমেট প্রস্তুত", en: "Bank Home Loan Valuation & Estimate" },
     shortDescription: {
@@ -551,7 +568,9 @@ export const PROJECTS_DATA: ProjectItem[] = [
     image: "/images/projects/proj-duplex-1.jpg",
     gallery: [
       "/images/projects/proj-duplex-1.jpg",
-      "/images/projects/proj-duplex-2.jpg",
+      "/images/projects/multistorey-6f-corner.jpg",
+      "/images/projects/slab-rebar-urban.jpg",
+      "/images/handover/handover-render-site.jpg",
     ],
     summary: {
       bn: "ইট-টেক্সচার ফ্যাসাদ, পারগোলা রুফটপ এবং প্রতিটি বারান্দায় ট্রপিক্যাল প্ল্যান্টার বক্স সমৃদ্ধ আধুনিক আবাসিক অ্যাপার্টমেন্ট ডিজাইন।",
@@ -590,6 +609,8 @@ export const PROJECTS_DATA: ProjectItem[] = [
     gallery: [
       "/images/projects/proj-residential-1.jpg",
       "/images/projects/proj-residential-2.jpg",
+      "/images/projects/foundation-plinth-columns.jpg",
+      "/images/handover/handover-4.jpg",
     ],
     summary: {
       bn: "সার্কুলার রুফ কাট-আউট (Oculus), নেভি-ব্লু ও টেরাকোটা প্যাস্টেল ফ্যাসাদ এবং সবুজ ঝুলন্ত বাগানবিশিষ্ট নান্দনিক ৬-তলা ভবন।",
@@ -625,7 +646,11 @@ export const PROJECTS_DATA: ProjectItem[] = [
     status: "completed",
     year: "2026",
     image: "/images/projects/proj-villa-1.jpg",
-    gallery: ["/images/projects/proj-villa-1.jpg"],
+    gallery: [
+      "/images/projects/proj-villa-1.jpg",
+      "/images/projects/proj-site-1.jpg",
+      "/images/handover/handover-5.jpg",
+    ],
     summary: {
       bn: "নীল-সাদা পয়েন্টেড আর্চ বারান্দা, প্রশস্ত পেভড প্রাঙ্গণ এবং রুফটপ ল্যান্ডস্কেপিং সমৃদ্ধ ঐতিহ্যবাহী ও আধুনিক স্থাপত্যের অপূর্ব সমন্বয়।",
       en: "Harmonious blend of pointed heritage arches in signature royal blue & white, expansive paved courtyard, and shaded green verandas.",
@@ -659,11 +684,14 @@ export const PROJECTS_DATA: ProjectItem[] = [
     floors: { bn: "বহুতল বাণিজ্যিক মার্কেট", en: "Multi-Storey Commercial Market" },
     status: "ongoing",
     year: "2026",
-    image: "/images/projects/proj-supermarket-1.jpg",
+    image: "/images/projects/slab-rebar-mesh-wide.jpg",
     gallery: [
+      "/images/projects/slab-rebar-mesh-wide.jpg",
       "/images/projects/proj-supermarket-1.jpg",
-      "/images/projects/proj-construction-1.jpg",
-      "/images/projects/proj-site-1.jpg",
+      "/images/projects/slab-rebar-client-visit.jpg",
+      "/images/projects/slab-rebar-conduit-1.jpg",
+      "/images/projects/slab-rebar-night-audit.jpg",
+      "/images/projects/multistorey-commercial-frame.jpg",
     ],
     summary: {
       bn: "৩৬ হাজার বর্গফুট বিশাল আয়তনের সুপার মার্কেটের রড বাইন্ডিং, প্লেসমেন্ট ও কলাম-স্ল্যাব ঢালাই কাজের প্রত্যক্ষ প্রকৌশল সুপারভিশন।",
@@ -698,8 +726,15 @@ export const PROJECTS_DATA: ProjectItem[] = [
     floors: { bn: "৬ তলা ফাউন্ডেশন অ্যাসেসমেন্ট", en: "6-Storey Foundation Investigation" },
     status: "completed",
     year: "2026",
-    image: "/images/projects/proj-soiltest-1.jpg",
-    gallery: ["/images/projects/proj-soiltest-1.jpg"],
+    image: "/images/projects/soil-test-rig-tripod.jpg",
+    gallery: [
+      "/images/projects/soil-test-rig-tripod.jpg",
+      "/images/projects/soil-test-urban-1.jpg",
+      "/images/projects/soil-test-urban-2.jpg",
+      "/images/projects/soil-test-rig-field.jpg",
+      "/images/projects/soil-test-wetland.jpg",
+      "/images/projects/piling-casing-site.jpg",
+    ],
     summary: {
       bn: "বহুতল আবাসিক ভবনের নিরাপদ ও সাশ্রয়ী ফাউন্ডেশন ডিজাইনের লক্ষ্যে ফিল্ড বোরিং, এসপিটি স্যাম্পল সংগ্রহ ও ল্যাবরেটরি মাটি পরীক্ষা।",
       en: "Comprehensive sub-surface borehole drilling and Standard Penetration Test (SPT) soil sampling to engineer safe, cost-effective foundations in coastal alluvial soil.",
@@ -736,7 +771,9 @@ export const PROJECTS_DATA: ProjectItem[] = [
     image: "/images/projects/proj-duplex-2.jpg",
     gallery: [
       "/images/projects/proj-duplex-2.jpg",
-      "/images/projects/proj-residential-2.jpg",
+      "/images/projects/luxury-stair-interior.jpg",
+      "/images/handover/handover-8.jpg",
+      "/images/handover/handover-1.jpg",
     ],
     summary: {
       bn: "প্রবাসীদের স্বপ্নের বাড়ির আদলে আধুনিক ফ্যাসাদ লাইটিং, প্রশস্ত লিভিং স্পেস ও ব্যাংক লোন এস্টিমেট সুবিধাসহ পূর্ণাঙ্গ ডিজাইন প্যাকেজ।",
@@ -753,6 +790,200 @@ export const PROJECTS_DATA: ProjectItem[] = [
         "Complete municipality plan approval & bank estimate documentation",
         "Weather-resistant exterior cladding suited for monsoon humidity",
       ],
+    },
+    featured: true,
+  },
+  {
+    id: "prj-7",
+    slug: "sloped-roof-luxury-triplex-duplex-noakhali",
+    title: {
+      bn: "স্লোপড-রুফ মডার্ন ৩-তলা লাক্সারি ডুপ্লেক্স/ট্রিপ্লেক্স নির্মাণ",
+      en: "Sloped-Roof 3-Storey Luxury Duplex & Triplex Villa Construction",
+    },
+    category: "duplex",
+    categoryLabel: { bn: "লাক্সারি ডুপ্লেক্স ও ট্রিপ্লেক্স", en: "Luxury Duplex & Triplex" },
+    location: { bn: "বেগমগঞ্জ / সোনাইমুড়ী, নোয়াখালী", en: "Begumganj / Sonaimuri, Noakhali" },
+    district: "Noakhali",
+    areaSqft: "2,950 Sq.Ft / Floor",
+    floors: { bn: "জি+২ (৩ তলা ডুপ্লেক্স)", en: "G+2 (3-Storey Triplex Villa)" },
+    status: "ongoing",
+    year: "2026",
+    image: "/images/projects/duplex-triplex-facade-1.jpg",
+    gallery: [
+      "/images/projects/duplex-triplex-facade-1.jpg",
+      "/images/projects/duplex-triplex-facade-2.jpg",
+      "/images/projects/duplex-frame-shuttering.jpg",
+      "/images/projects/duplex-frame-side.jpg",
+      "/images/projects/staircase-shuttering-1.jpg",
+    ],
+    summary: {
+      bn: "ঢালু ছাদ (Sloped Roof), গ্র্যান্ড পোর্চ ও কার্ভড ডুপ্লেক্স সিঁড়িসহ নির্মীয়মাণ ৩-তলা রাজকীয় পারিবারিক ভিলা—ডিজাইন থেকে অন-সাইট সুপারভিশন।",
+      en: "Real on-site architectural & structural execution of a 3-storey sloped-roof luxury family villa featuring a grand double-column portico and custom curved RCC duplex staircase.",
+    },
+    engineeringHighlights: {
+      bn: ["বৃষ্টি-বান্ধব ঢালু আরসিসি রুফ স্ল্যাব ডিজাইন", "কাস্টম কার্ভড ডুপ্লেক্স সিঁড়ি শাটারিং সুপারভিশন"],
+      en: ["Monsoon-ready pitched RCC gable roof engineering", "Custom curved RCC staircase formwork supervision"],
+    },
+    featured: true,
+  },
+  {
+    id: "prj-8",
+    slug: "completed-modern-family-villa-begumganj",
+    title: {
+      bn: "নির্মিত মডার্ন ফ্যামিলি ভিলা ও লাক্সারি ফ্লোটিং সিঁড়ি ইন্টেরিয়র",
+      en: "Completed Classical-Modern Villa & Luxury Floating Stair Interior",
+    },
+    category: "duplex",
+    categoryLabel: { bn: "নির্মিত ডুপ্লেক্স ও ইন্টেরিয়র", en: "Completed Villa & Interior" },
+    location: { bn: "বেগমগঞ্জ, নোয়াখালী", en: "Begumganj, Noakhali" },
+    district: "Noakhali",
+    areaSqft: "2,450 Sq.Ft / Floor",
+    floors: { bn: "নান্দনিক ফ্যামিলি ভিলা", en: "Completed Family Duplex Villa" },
+    status: "completed",
+    year: "2026",
+    image: "/images/projects/completed-villa-front.jpg",
+    gallery: [
+      "/images/projects/completed-villa-front.jpg",
+      "/images/projects/luxury-stair-interior.jpg",
+      "/images/projects/staircase-shuttering-2.jpg",
+      "/images/handover/handover-3.jpg",
+    ],
+    summary: {
+      bn: "সম্পূর্ণ নির্মিত সাদা ও প্যাস্টেল টুইন-কলাম পোর্চ সমৃদ্ধ পারিবারিক ভিলা এবং ভেতরে ওয়ার্ম এলইডি লাইটিং ও টেম্পারড গ্লাসের লাক্সারি ডুপ্লেক্স সিঁড়ি।",
+      en: "Completed residential villa showcasing clean classical-modern symmetry outside and a warm-lit marble & tempered-glass luxury duplex staircase inside.",
+    },
+    engineeringHighlights: {
+      bn: ["সম্পূর্ণ নির্মিত ও হস্তান্তরিত বাস্তব প্রজেক্ট", "ওয়ার্ম এলইডি ও গ্লাস রেলিং ডুপ্লেক্স সিঁড়ি ইন্টেরিয়র"],
+      en: ["100% completed & handed-over residential villa", "Bespoke warm-lit marble & glass duplex staircase"],
+    },
+    featured: true,
+  },
+  {
+    id: "prj-9",
+    slug: "7-storey-urban-residential-tower-chowmuhani",
+    title: {
+      bn: "৭-তলা ও ৬-তলা আরবান আবাসিক অ্যাপার্টমেন্ট ভবন নির্মাণ",
+      en: "7-Storey & 6-Storey Urban Multi-Family Apartment Construction",
+    },
+    category: "residential",
+    categoryLabel: { bn: "বহুতল আবাসিক ভবন", en: "Multi-Storey Tower" },
+    location: { bn: "চৌমুহনী ও মাইজদী পৌর এলাকা, নোয়াখালী", en: "Chowmuhani & Maijdee Municipal Area, Noakhali" },
+    district: "Noakhali",
+    areaSqft: "3,400 Sq.Ft / Floor",
+    floors: { bn: "জি+৬ (৭ তলা)", en: "G+6 (7 Storeys)" },
+    status: "ongoing",
+    year: "2026",
+    image: "/images/projects/multistorey-7f-front.jpg",
+    gallery: [
+      "/images/projects/multistorey-7f-front.jpg",
+      "/images/projects/multistorey-6f-street.jpg",
+      "/images/projects/multistorey-6f-corner.jpg",
+      "/images/projects/slab-rebar-team-visit.jpg",
+    ],
+    summary: {
+      bn: "পৌর শহরের ব্যস্ত সড়কের পাশে নির্মীয়মাণ ও নির্মিত ৭-তলা ও ৬-তলা বহুতল আবাসিক ভবনের স্ট্রাকচারাল ডিজাইন, পৌর অনুমোদন ও সাইট সুপারভিশন।",
+      en: "Structural engineering, municipal plan approval, and multi-floor construction supervision for 6 and 7-storey urban residential apartment buildings.",
+    },
+    engineeringHighlights: {
+      bn: ["৭-তলা BNBC সাইসমিক স্ট্রাকচারাল ফ্রেম", "লিফট ও প্রশস্ত গ্রাউন্ড ফ্লোর পার্কিং সুবিধা"],
+      en: ["7-storey BNBC seismic-compliant RCC frame", "Integrated passenger lift core & ground parking"],
+    },
+    featured: true,
+  },
+  {
+    id: "prj-10",
+    slug: "heavy-rcc-footing-foundation-engineering-feni",
+    title: {
+      bn: "হেভি আরসিসি ফুটিং গ্রিড, কলাম কেজ ও প্লিন্থ ফাউন্ডেশন সুপারভিশন",
+      en: "Heavy RCC Footing Grid, Column Cage & Plinth Engineering Supervision",
+    },
+    category: "supervision",
+    categoryLabel: { bn: "ফাউন্ডেশন ও স্ট্রাকচারাল সাইট", en: "Foundation & RCC Supervision" },
+    location: { bn: "চৌমুহনী, ফেনী ও লক্ষ্মীপুর জোন", en: "Chowmuhani, Feni & Lakshmipur Zone" },
+    district: "Feni",
+    areaSqft: "4,200 Sq.Ft Footprint",
+    floors: { bn: "৫–৬ তলা ফাউন্ডেশন বেস", en: "5–6 Storey Substructure Base" },
+    status: "completed",
+    year: "2026",
+    image: "/images/projects/foundation-footing-grid-1.jpg",
+    gallery: [
+      "/images/projects/foundation-footing-grid-1.jpg",
+      "/images/projects/foundation-footing-grid-2.jpg",
+      "/images/projects/foundation-column-cage.jpg",
+      "/images/projects/foundation-plinth-columns.jpg",
+      "/images/projects/excavation-audit.jpg",
+    ],
+    summary: {
+      bn: "ভবনের সবচেয়ে গুরুত্বপূর্ণ অংশ মাটির নিচের ফাউন্ডেশন—এক্সকাভেশন লেভেল, সিসি ঢালাই, ফুটিং জালি ও শর্ট কলাম রড বাইন্ডিংয়ের নিখুঁত অন-সাইট তদারকি।",
+      en: "Ground-zero substructure quality control covering pit excavation depth verification, lean concrete bedding, footing rebar mats, and column starter cages.",
+    },
+    engineeringHighlights: {
+      bn: ["৭৫ মিমি কংক্রিট কভার ও নিখুঁত ফুটিং জালি চেক", "১৩৫-ডিগ্রি ভূমিকম্প সহনীয় কলাম রিং যাচাই"],
+      en: ["Strict 75mm foundation clear-cover enforcement", "135-degree seismic column tie confinement checks"],
+    },
+    featured: false,
+  },
+  {
+    id: "prj-11",
+    slug: "total-station-digital-land-survey-greater-noakhali",
+    title: {
+      bn: "টোটাল স্টেশন ডিজিটাল ল্যান্ড সার্ভে ও AutoCAD প্লট ম্যাপিং",
+      en: "Total Station Digital Topographic Survey & AutoCAD Boundary Mapping",
+    },
+    category: "geotechnical",
+    categoryLabel: { bn: "ডিজিটাল ল্যান্ড সার্ভে", en: "Digital Land Survey" },
+    location: { bn: "চৌমুহনী, মাইজদী, ফেনী ও লক্ষ্মীপুর", en: "Chowmuhani, Maijdee, Feni & Lakshmipur" },
+    district: "Noakhali",
+    areaSqft: "5 – 45 Decimal Plots",
+    floors: { bn: "প্রি-ডিজাইন ডিজিটাল সার্ভে", en: "Pre-Design Topographic Mapping" },
+    status: "completed",
+    year: "2026",
+    image: "/images/projects/digital-survey-total-station.jpg",
+    gallery: [
+      "/images/projects/digital-survey-total-station.jpg",
+      "/images/projects/excavation-audit.jpg",
+      "/images/handover/handover-2.jpg",
+    ],
+    summary: {
+      bn: "ফিতা মাপের ভুল এড়িয়ে আধুনিক টোটাল স্টেশন মেশিনে জমির প্রকৃত কোণ, শতক/কাঠা এরিয়া ও সামনের রাস্তার উঁচু-নিচু লেভেল নির্ণয়।",
+      en: "Field deployment of digital Total Station instruments capturing exact irregular plot angles, decimal/katha area, and road crown levels.",
+    },
+    engineeringHighlights: {
+      bn: ["টোটাল স্টেশনে মিলিমিটার নিখুঁত কোণ ও বাহু পরিমাপ", "দলিল বনাম বাস্তব দখলকৃত জমির শতক/বর্গফুট যাচাই"],
+      en: ["Millimeter-accurate boundary & skew-angle coordinates", "Deed vs. physical possession area reconciliation"],
+    },
+    featured: false,
+  },
+  {
+    id: "prj-12",
+    slug: "double-mesh-slab-mep-conduit-supervision-maijdee",
+    title: {
+      bn: "ডাবল-মেশ ছাদের রড বাইন্ডিং, MEP কনডুইট ও প্রি-কাস্টিং নাইট অডিট",
+      en: "Double-Mesh Roof Slab Rebar, MEP Conduit & Pre-Pour Night Audit",
+    },
+    category: "supervision",
+    categoryLabel: { bn: "ছাদ ঢালাই ও রড চেকিং", en: "Slab Rebar & MEP Audit" },
+    location: { bn: "মাইজদী ও চৌমুহনী, নোয়াখালী", en: "Maijdee & Chowmuhani, Noakhali" },
+    district: "Noakhali",
+    areaSqft: "3,600 – 8,500 Sq.Ft Slabs",
+    floors: { bn: "বহুতল আরসিসি ফ্লোর স্ল্যাব", en: "Multi-Storey RCC Floor Slabs" },
+    status: "ongoing",
+    year: "2026",
+    image: "/images/projects/slab-rebar-conduit-2.jpg",
+    gallery: [
+      "/images/projects/slab-rebar-conduit-2.jpg",
+      "/images/projects/slab-rebar-conduit-3.jpg",
+      "/images/projects/slab-rebar-team-visit.jpg",
+      "/images/projects/slab-rebar-night-audit.jpg",
+      "/images/brand/founder-site.jpg",
+    ],
+    summary: {
+      bn: "প্রতিটি ছাদ ঢালাইয়ের আগে দিন ও রাতে সরাসরি সাইটে উপস্থিত থেকে রডের স্পেসিং, চেয়ার বার, বিম-কলাম জয়েন্ট ও ইলেকট্রিক পাইপলাইন চেকিং।",
+      en: "Day and night pre-pour structural inspections verifying slab rebar spacing, chair-bar rigidity, beam stirrups, and concealed electrical PVC conduits.",
+    },
+    engineeringHighlights: {
+      bn: ["দিন ও রাতের প্রি-কাস্টিং ইঞ্জিনিয়ারিং সাইট অডিট", "ইলেকট্রিক্যাল ফ্যান বক্স ও পিভিসি পাইপ সেফ রাউটিং"],
+      en: ["Day & night pre-casting structural engineering audits", "Non-destructive MEP conduit & junction box routing"],
     },
     featured: true,
   },

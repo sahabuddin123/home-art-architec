@@ -17,7 +17,7 @@ class HomeArtApiTest extends TestCase
         $boot = $this->getJson('/api/v1/bootstrap');
         $boot->assertOk()
             ->assertJsonCount(14, 'services')
-            ->assertJsonCount(6, 'projects')
+            ->assertJsonCount(12, 'projects')
             ->assertJsonCount(3, 'packages')
             ->assertJsonCount(4, 'articles')
             ->assertJsonCount(3, 'testimonials')

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Award, Building2, CheckCircle2, ExternalLink, MapPin, ShieldCheck } from "lucide-react";
+import { OfficeAndHandoverShowcase } from "@/components/sections/OfficeAndHandoverShowcase";
 import { UI_DICTIONARY } from "@/data/siteData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
@@ -46,7 +47,7 @@ export default async function AboutPage({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isValidLocale(raw) ? raw : "bn";
-  const { settings, services } = await fetchSiteBootstrap();
+  const { settings, services, uiContent } = await fetchSiteBootstrap();
   const t = UI_DICTIONARY[locale];
 
   const jsonLd = buildUnifiedJsonLd({
@@ -87,7 +88,7 @@ export default async function AboutPage({
           {/* Founder Profile */}
           <div className="grid items-center gap-10 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-10 lg:grid-cols-12">
             <div className="lg:col-span-4">
-              <div className="relative mx-auto aspect-square max-w-xs overflow-hidden rounded-3xl border-2 border-primary/25 shadow-md">
+              <div className="relative mx-auto aspect-4/5 max-w-xs overflow-hidden rounded-3xl border-2 border-primary/25 shadow-md">
                 <Image
                   src={settings.founder.image}
                   alt={settings.founder.name.en}
@@ -178,7 +179,7 @@ export default async function AboutPage({
             <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
               <div className="relative aspect-4/3 w-full bg-muted">
                 <Image
-                  src="/images/projects/proj-supermarket-1.jpg"
+                  src="/images/projects/slab-rebar-mesh-wide.jpg"
                   alt="Home Art Architects On-Site Engineering Team Supervising 36,000 Sq.Ft Commercial Slab"
                   fill
                   sizes="(max-width: 1024px) 100vw, 33vw"
@@ -226,6 +227,15 @@ export default async function AboutPage({
                 </p>
               </div>
             </div>
+          </div>
+
+          {/* Office Interior & Authentic Client Blueprint Handover Gallery */}
+          <div className="rounded-3xl border border-border bg-card p-6 shadow-xs sm:p-10">
+            <OfficeAndHandoverShowcase
+              locale={locale}
+              officeGallery={uiContent.officeGallery}
+              handoverGallery={uiContent.handoverGallery}
+            />
           </div>
         </div>
       </section>

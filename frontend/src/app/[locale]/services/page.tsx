@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
 import { UI_DICTIONARY } from "@/data/siteData";
@@ -91,9 +92,30 @@ export default async function ServicesPage({
               className="scroll-mt-28 rounded-3xl border border-border bg-card p-6 shadow-xs transition-all hover:border-primary/40 sm:p-8"
             >
               <div className="grid gap-6 lg:grid-cols-12">
-                <div className="space-y-3 lg:col-span-7">
+                {srv.image && (
+                  <div className="lg:col-span-4">
+                    <Link
+                      href={`/${locale}/services/${srv.slug}`}
+                      className="group relative block aspect-4/3 h-full min-h-[210px] w-full overflow-hidden rounded-2xl border border-border bg-muted"
+                    >
+                      <Image
+                        src={srv.image}
+                        alt={srv.title[locale]}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 32vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent" />
+                      <span className="absolute bottom-3 left-3 rounded-lg bg-slate-950/80 px-2.5 py-1 font-mono text-xs font-bold text-amber-400 backdrop-blur-xs">
+                        SERVICE #{String(idx + 1).padStart(2, "0")}
+                      </span>
+                    </Link>
+                  </div>
+                )}
+
+                <div className={`space-y-3 ${srv.image ? "lg:col-span-4" : "lg:col-span-7"}`}>
                   <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                       <ServiceIcon name={srv.icon} className="h-6 w-6" />
                     </div>
                     <div>
@@ -101,7 +123,9 @@ export default async function ServicesPage({
                         SERVICE #{String(idx + 1).padStart(2, "0")}
                       </span>
                       <h2 className="text-xl font-extrabold text-foreground sm:text-2xl">
-                        {srv.title[locale]}
+                        <Link href={`/${locale}/services/${srv.slug}`} className="hover:text-primary">
+                          {srv.title[locale]}
+                        </Link>
                       </h2>
                     </div>
                   </div>
@@ -121,7 +145,7 @@ export default async function ServicesPage({
                   )}
                 </div>
 
-                <div className="flex flex-col justify-between rounded-2xl border border-border bg-background p-5 lg:col-span-5">
+                <div className={`flex flex-col justify-between rounded-2xl border border-border bg-background p-5 ${srv.image ? "lg:col-span-4" : "lg:col-span-5"}`}>
                   <div>
                     <p className="mb-3 text-xs font-bold uppercase tracking-wider text-primary">
                       {locale === "bn" ? "ডেলিভারেবল ও আউটপুট" : "Engineering Deliverables"}

@@ -23,6 +23,7 @@ import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
 import { buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
+import { OfficeAndHandoverShowcase } from "@/components/sections/OfficeAndHandoverShowcase";
 import { ProjectPortfolioGrid } from "@/components/sections/ProjectPortfolioGrid";
 import { CostEstimator } from "@/components/sections/CostEstimator";
 import { LeadConsultationForm } from "@/components/sections/LeadConsultationForm";
@@ -259,26 +260,54 @@ export default async function HomePage({
             {services.map((srv, idx) => (
               <div
                 key={srv.slug}
-                className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
               >
                 <div>
-                  <div className="mb-4 flex items-center justify-between">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                      <ServiceIcon name={srv.icon} className="h-5 w-5" />
-                    </div>
-                    <span className="font-mono text-xs font-bold text-muted-foreground/60">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
+                  {srv.image && (
+                    <Link
+                      href={`/${locale}/services/${srv.slug}`}
+                      className="relative block aspect-16/10 w-full overflow-hidden bg-muted"
+                    >
+                      <Image
+                        src={srv.image}
+                        alt={srv.title[locale]}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
+                      <div className="absolute right-3 bottom-2.5 left-3 flex items-center justify-between">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
+                          <ServiceIcon name={srv.icon} className="h-4 w-4" />
+                        </div>
+                        <span className="rounded-md bg-slate-950/75 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-400 backdrop-blur-xs">
+                          #{String(idx + 1).padStart(2, "0")}
+                        </span>
+                      </div>
+                    </Link>
+                  )}
+
+                  <div className="p-5 pb-3">
+                    {!srv.image && (
+                      <div className="mb-4 flex items-center justify-between">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                          <ServiceIcon name={srv.icon} className="h-5 w-5" />
+                        </div>
+                        <span className="font-mono text-xs font-bold text-muted-foreground/60">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                      </div>
+                    )}
+                    <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                      <Link href={`/${locale}/services/${srv.slug}`}>{srv.title[locale]}</Link>
+                    </h3>
+                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                      {srv.shortDescription[locale]}
+                    </p>
                   </div>
-                  <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
-                    {srv.title[locale]}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                    {srv.shortDescription[locale]}
-                  </p>
                 </div>
 
-                <div className="mt-4 border-t border-border/70 pt-3">
+                <div className="mx-5 mb-5 border-t border-border/70 pt-3">
                   <Link
                     href={`/${locale}/services/${srv.slug}`}
                     className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-accent"
@@ -335,15 +364,31 @@ export default async function HomePage({
       <section className="py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid items-center gap-10 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-10 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <div className="relative mx-auto aspect-square max-w-xs overflow-hidden rounded-3xl border-2 border-primary/20 shadow-lg">
+            <div className="space-y-3 lg:col-span-4">
+              <div className="relative mx-auto aspect-4/5 max-w-xs overflow-hidden rounded-3xl border-2 border-primary/20 shadow-lg">
                 <Image
                   src={settings.founder.image}
                   alt={settings.founder.name.en}
                   fill
-                  sizes="(max-width: 768px) 280px, 320px"
+                  sizes="(max-width: 768px) 280px, 340px"
                   className="object-cover"
                 />
+              </div>
+              <div className="mx-auto flex max-w-xs items-center gap-3 rounded-2xl border border-border bg-background p-2.5">
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-border">
+                  <Image
+                    src={settings.founder.siteImage || "/images/brand/founder-site.jpg"}
+                    alt={`${settings.founder.name.en} on construction site`}
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                </div>
+                <p className="text-xs font-semibold leading-snug text-muted-foreground">
+                  {locale === "bn"
+                    ? "অফিস ডিজাইন ডেস্ক থেকে সরাসরি নির্মাণ সাইটে প্রকৌশল তদারকি"
+                    : "Direct accountability from CAD workstation to active construction site"}
+                </p>
               </div>
             </div>
 
@@ -403,6 +448,15 @@ export default async function HomePage({
                 </Link>
               </div>
             </div>
+          </div>
+
+          {/* CHOWMUHANI HEAD OFFICE & CLIENT BLUEPRINT HANDOVER SHOWCASE */}
+          <div className="mt-16 rounded-3xl border border-border bg-muted/30 p-6 sm:p-10">
+            <OfficeAndHandoverShowcase
+              locale={locale}
+              officeGallery={uiContent.officeGallery}
+              handoverGallery={uiContent.handoverGallery}
+            />
           </div>
         </div>
       </section>

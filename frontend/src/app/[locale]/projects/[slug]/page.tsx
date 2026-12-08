@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Building2, Calendar, CheckCircle2, MapPin, Ruler } from "lucide-react";
+import { InteractiveGallery } from "@/components/ui/InteractiveGallery";
 import { PROJECTS_DATA } from "@/data/siteData";
 import { fetchProjectBySlug, fetchSiteBootstrap } from "@/lib/api";
 import { i18nConfig, isValidLocale, type Locale } from "@/lib/i18n";
@@ -102,37 +102,17 @@ export default async function ProjectDetailPage({
           </Link>
 
           <div className="grid gap-10 lg:grid-cols-12">
-            {/* Image Gallery */}
-            <div className="space-y-4 lg:col-span-7">
-              <div className="relative aspect-4/3 w-full overflow-hidden rounded-3xl border border-border bg-muted shadow-lg">
-                <Image
-                  src={project.image}
-                  alt={project.title[locale]}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 60vw"
-                  className="object-cover"
-                />
-              </div>
-
-              {project.gallery && project.gallery.length > 1 && (
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                  {project.gallery.map((img, i) => (
-                    <div
-                      key={i}
-                      className="relative aspect-4/3 overflow-hidden rounded-2xl border border-border bg-muted"
-                    >
-                      <Image
-                        src={img}
-                        alt={`${project.title[locale]} view ${i + 1}`}
-                        fill
-                        sizes="240px"
-                        className="object-cover"
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
+            {/* Interactive Lightbox Image Gallery */}
+            <div className="lg:col-span-7">
+              <InteractiveGallery
+                images={
+                  project.gallery && project.gallery.length > 0
+                    ? project.gallery
+                    : [project.image]
+                }
+                title={project.title[locale]}
+                badgeText={project.categoryLabel[locale]}
+              />
             </div>
 
             {/* Project Metadata & Engineering Highlights */}

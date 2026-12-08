@@ -12,6 +12,7 @@ class Service extends Model
     protected $fillable = [
         'slug',
         'icon',
+        'image',
         'category',
         'title_bn',
         'title_en',
@@ -51,6 +52,7 @@ class Service extends Model
             'id' => $this->id,
             'slug' => $this->slug,
             'icon' => $this->icon,
+            'image' => $this->image ?? '/images/projects/proj-duplex-1.jpg',
             'category' => $this->category,
             'title' => ['bn' => $this->title_bn, 'en' => $this->title_en],
             'shortDescription' => ['bn' => $this->short_description_bn, 'en' => $this->short_description_en],

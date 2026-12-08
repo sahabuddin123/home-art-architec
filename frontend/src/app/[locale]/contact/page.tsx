@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { UI_DICTIONARY } from "@/data/siteData";
 import { fetchSiteBootstrap } from "@/lib/api";
@@ -164,6 +165,34 @@ export default async function ContactPage({
                   <p className="text-xs leading-relaxed text-muted-foreground">
                     {settings.contact.hours[locale]}
                   </p>
+                </div>
+              </div>
+
+              {/* Real Chowmuhani Head Office Cabin Photos */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="relative aspect-4/3 overflow-hidden rounded-2xl border border-border bg-muted shadow-xs">
+                  <Image
+                    src="/images/office/office-desk-logo.jpg"
+                    alt="Home Art Architects Chowmuhani Office Desk & Branding"
+                    fill
+                    sizes="(max-width: 1024px) 50vw, 240px"
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-slate-950/75 px-2.5 py-1.5 text-[11px] font-bold text-white">
+                    {locale === "bn" ? "চৌমুহনী অফিস ডেস্ক (৩য় তলা)" : "Chowmuhani Office (3rd Floor)"}
+                  </div>
+                </div>
+                <div className="relative aspect-4/3 overflow-hidden rounded-2xl border border-border bg-muted shadow-xs">
+                  <Image
+                    src="/images/office/office-lounge.jpg"
+                    alt="Home Art Architects Client Consultation Lounge"
+                    fill
+                    sizes="(max-width: 1024px) 50vw, 240px"
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-slate-950/75 px-2.5 py-1.5 text-[11px] font-bold text-white">
+                    {locale === "bn" ? "ক্লায়েন্ট কনসালটেশন জোন" : "Client Consultation Lounge"}
+                  </div>
                 </div>
               </div>
 
