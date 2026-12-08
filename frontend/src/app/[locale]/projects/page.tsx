@@ -67,15 +67,15 @@ export default async function ProjectsPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <section className="border-b border-border bg-blueprint py-14 sm:py-20">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-accent">
+      <section className="border-b border-border bg-blueprint py-14 sm:py-18">
+        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
+          <p className="text-xs font-semibold text-primary">
             {t.sections.projectsKicker}
           </p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+          <h1 className="mt-2 text-balance text-3xl font-bold text-foreground sm:text-4xl">
             {t.sections.projectsTitle}
           </h1>
-          <p data-aeo-summary="true" className="mt-4 text-base text-muted-foreground sm:text-lg">
+          <p data-aeo-summary="true" className="mt-3 text-pretty text-base text-muted-foreground">
             {t.sections.projectsSub}
           </p>
         </div>

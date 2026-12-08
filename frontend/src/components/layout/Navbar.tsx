@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, PhoneCall, X } from "lucide-react";
+import { ArrowUpRight, Menu, PhoneCall, X } from "lucide-react";
 import { useState } from "react";
 import { UI_DICTIONARY, type SiteSettings } from "@/data/siteData";
 import type { Locale } from "@/lib/i18n";
@@ -19,31 +19,34 @@ export function Navbar({ locale, settings }: { locale: Locale; settings: SiteSet
   const links = [
     { href: `/${locale}`, label: t.home },
     { href: `/${locale}/services`, label: t.services },
-    { href: `/${locale}/packages`, label: locale === "bn" ? "প্যাকেজ ও ফি" : "Packages" },
+    { href: `/${locale}/packages`, label: locale === "bn" ? "প্যাকেজ" : "Packages" },
     { href: `/${locale}/projects`, label: t.projects },
-    { href: `/${locale}/calculator`, label: t.calculator },
-    { href: `/${locale}/insights`, label: locale === "bn" ? "প্রকৌশল গাইড" : "Insights" },
-    { href: `/${locale}/about`, label: t.about },
+    { href: `/${locale}/calculator`, label: locale === "bn" ? "বাজেট হিসাব" : "Estimator" },
+    { href: `/${locale}/insights`, label: locale === "bn" ? "গাইড" : "Insights" },
+    { href: `/${locale}/about`, label: locale === "bn" ? "পরিচিতি" : "About" },
     { href: `/${locale}/contact`, label: t.contact },
   ];
 
+  const compactSubBrand =
+    locale === "bn" ? settings.subBrand.bn : "Architecture & Engineering";
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/90 backdrop-blur-md">
-      {/* Top Authority Bar */}
-      <div className="hidden border-b border-border/60 bg-slate-950 text-slate-200 lg:block">
+    <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/95 backdrop-blur-md">
+      {/* Slim Top Contact Strip */}
+      <div className="hidden border-b border-slate-800/80 bg-slate-950 text-slate-300 lg:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-1.5 text-xs">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <span className="font-medium text-amber-400">
-              {settings.founder.name[locale]} — {locale === "bn" ? "আইডিইবি নং: ৫৭২৩৯" : "IDEB Reg #57239"}
+              {settings.founder.name[locale]} ({locale === "bn" ? "আইডিইবি #৫৭২৩৯" : "IDEB #57239"})
             </span>
-            <span className="text-slate-500">|</span>
-            <span>{settings.contact.landmark[locale]}</span>
+            <span className="text-slate-600">•</span>
+            <span className="text-slate-300">{settings.contact.landmark[locale]}</span>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-5 tabular-nums">
             <a
               href={`tel:${settings.contact.phonePrimary.replace(/[^0-9+]/g, "")}`}
               onClick={() => trackMarketingEvent("Contact", { method: "phone_topbar" }, { locale })}
-              className="hover:text-amber-400 transition-colors"
+              className="transition-colors hover:text-white"
             >
               {settings.contact.phonePrimary}
             </a>
@@ -52,35 +55,32 @@ export function Navbar({ locale, settings }: { locale: Locale; settings: SiteSet
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackMarketingEvent("Contact", { method: "whatsapp_topbar" }, { locale })}
-              className="text-emerald-400 font-medium hover:text-emerald-300 transition-colors"
+              className="font-medium text-emerald-400 transition-colors hover:text-emerald-300"
             >
               WhatsApp: {settings.contact.phoneWhatsapp}
             </a>
-            <Link href="/admin" className="text-slate-400 hover:text-white transition-colors">
-              {t.admin}
-            </Link>
           </div>
         </div>
       </div>
 
-      {/* Main Nav */}
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+      {/* Main Single-Row Navigation */}
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           href={`/${locale}`}
-          className="group flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          className="group flex shrink-0 items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
-          <BrandLogoSvg className="h-11 w-11 shrink-0 transition-transform duration-200 group-hover:scale-105" />
+          <BrandLogoSvg className="size-10 shrink-0" />
           <div className="flex flex-col">
-            <span className="text-base font-bold tracking-tight text-foreground sm:text-lg leading-tight">
+            <span className="whitespace-nowrap text-base font-bold leading-tight text-foreground sm:text-[17px]">
               {settings.brandName[locale]}
             </span>
-            <span className="text-[11px] font-medium text-accent sm:text-xs">
-              {settings.subBrand[locale]}
+            <span className="whitespace-nowrap text-[11px] font-medium text-muted-foreground">
+              {compactSubBrand}
             </span>
           </div>
         </Link>
 
-        <nav aria-label="Primary Navigation" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Primary Navigation" className="hidden items-center gap-0.5 xl:flex">
           {links.map((item) => {
             const isActive =
               item.href === `/${locale}`
@@ -91,9 +91,9 @@ export function Navbar({ locale, settings }: { locale: Locale; settings: SiteSet
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-200 ${
+                className={`whitespace-nowrap rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors duration-150 ${
                   isActive
-                    ? "bg-primary/10 text-primary font-semibold"
+                    ? "bg-primary/10 font-semibold text-primary"
                     : "text-foreground/80 hover:bg-muted hover:text-foreground"
                 }`}
               >
@@ -103,17 +103,17 @@ export function Navbar({ locale, settings }: { locale: Locale; settings: SiteSet
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <LanguageSwitcher currentLocale={locale} />
           <ThemeToggle />
 
           <Link
             href={`/${locale}/contact`}
             onClick={() => trackMarketingEvent("Schedule", { source: "navbar_cta" }, { locale })}
-            className="hidden cursor-pointer items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-orange-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:inline-flex"
+            className="hidden shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:inline-flex sm:text-[13px]"
           >
-            <PhoneCall className="h-4 w-4" aria-hidden="true" />
-            <span>{t.cta}</span>
+            <span>{locale === "bn" ? "ফ্রি পরামর্শ" : "Get a Quote"}</span>
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
 
           <button
@@ -121,17 +121,17 @@ export function Navbar({ locale, settings }: { locale: Locale; settings: SiteSet
             onClick={() => setOpen(!open)}
             aria-expanded={open}
             aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-border bg-card text-foreground lg:hidden"
+            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-xl border border-border bg-card text-foreground xl:hidden"
           >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Responsive Tablet / Mobile Drawer */}
       {open && (
-        <div className="border-t border-border bg-card px-4 py-4 shadow-lg lg:hidden">
-          <nav className="flex flex-col gap-1.5">
+        <div className="border-t border-border bg-card px-4 py-4 shadow-lg xl:hidden">
+          <nav className="flex flex-col gap-1">
             {links.map((item) => (
               <Link
                 key={item.href}
@@ -142,27 +142,20 @@ export function Navbar({ locale, settings }: { locale: Locale; settings: SiteSet
                 {item.label}
               </Link>
             ))}
-            <Link
-              href="/admin"
-              onClick={() => setOpen(false)}
-              className="rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted"
-            >
-              {t.admin} Portal
-            </Link>
-            <div className="mt-2 grid grid-cols-2 gap-2 pt-2 border-t border-border">
+            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-border pt-3">
               <a
                 href={`tel:${settings.contact.phonePrimary.replace(/[^0-9+]/g, "")}`}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-background py-2.5 text-xs font-semibold text-foreground"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-background py-2.5 text-xs font-semibold text-foreground tabular-nums"
               >
-                <PhoneCall className="h-3.5 w-3.5 text-primary" />
+                <PhoneCall className="size-3.5 text-primary" />
                 {settings.contact.phonePrimary}
               </a>
               <Link
                 href={`/${locale}/contact`}
                 onClick={() => setOpen(false)}
-                className="flex items-center justify-center rounded-xl bg-accent py-2.5 text-xs font-semibold text-white"
+                className="flex items-center justify-center rounded-xl bg-primary py-2.5 text-xs font-semibold text-white"
               >
-                {t.cta}
+                {locale === "bn" ? "ফ্রি পরামর্শ নিন" : "Get a Quote"}
               </Link>
             </div>
           </nav>

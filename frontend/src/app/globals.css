@@ -14,7 +14,7 @@
   --primary-foreground: #ffffff;
   --accent: #ea580c;
   --accent-foreground: #ffffff;
-  --blueprint-grid: rgba(11, 79, 159, 0.055);
+  --blueprint-grid: rgba(15, 23, 42, 0.028);
 }
 
 .dark {
@@ -29,7 +29,7 @@
   --primary-foreground: #ffffff;
   --accent: #f97316;
   --accent-foreground: #ffffff;
-  --blueprint-grid: rgba(59, 130, 246, 0.075);
+  --blueprint-grid: rgba(148, 163, 184, 0.05);
 }
 
 @theme inline {

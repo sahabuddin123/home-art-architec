@@ -126,12 +126,12 @@ class DatabaseSeeder extends Seeder
                         'en' => "Tomorrow's Architectural Heritage",
                     ],
                     'heroSubtitle' => [
-                        'bn' => 'ইঞ্জিঃ রেজাউল হকের (IDEB: 57239) তত্ত্বাবধানে বৃহত্তর নোয়াখালী, ফেনী, লক্ষ্মীপুর, কুমিল্লা ও চট্টগ্রামে আধুনিক ডুপ্লেক্স, আবাসিক ও বাণিজ্যিক ভবনের আর্কিটেকচারাল, স্ট্রাকচারাল ও ৩ডি ডিজাইন, সয়েল টেস্ট এবং প্ল্যান অনুমোদন সেবা।',
-                        'en' => 'Led by Engr. Rezaul Hoque (B.Eng Civil, D.Arch, IDEB #57239). Delivering BNBC-compliant structural engineering, 3D exterior & interior design, soil testing, municipality/CDA plan approvals, and construction supervision across Greater Noakhali, Feni, Lakshmipur, Cumilla & Chattogram.',
+                        'bn' => 'ইঞ্জিঃ রেজাউল হকের তত্ত্বাবধানে আধুনিক ডুপ্লেক্স, আবাসিক ও বাণিজ্যিক ভবনের আর্কিটেকচারাল, BNBC স্ট্রাকচারাল ও ৩ডি ডিজাইন, সয়েল টেস্ট এবং প্ল্যান অনুমোদন।',
+                        'en' => 'BNBC-compliant structural engineering, 3D architectural design, geotechnical soil testing, and municipal plan approvals—led by Engr. Rezaul Hoque.',
                     ],
                     'heroImage' => '/images/projects/proj-duplex-1.jpg',
                     'announcementBanner' => [
-                        'enabled' => true,
+                        'enabled' => false,
                         'bn' => 'প্রবাসী ও স্থানীয় ভবন মালিকদের জন্য ফ্রি প্রাথমিক প্লট কনসালটেশন চলছে! WhatsApp: 01835-172277',
                         'en' => 'Free initial plot & blueprint consultation open for Local & NRB landowners! WhatsApp: +880 1835-172277',
                     ],

@@ -235,6 +235,7 @@ export default async function AboutPage({
               locale={locale}
               officeGallery={uiContent.officeGallery}
               handoverGallery={uiContent.handoverGallery}
+              showAllByDefault
             />
           </div>
         </div>

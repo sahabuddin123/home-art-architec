@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Award, Building2, ChevronLeft, ChevronRight, Expand, FileCheck2, MapPin, X } from "lucide-react";
+import { Building2, ChevronLeft, ChevronRight, Expand, FileCheck2, MapPin, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { LocalizedText } from "@/data/siteData";
 import type { Locale } from "@/lib/i18n";
@@ -16,28 +16,28 @@ export const DEFAULT_OFFICE_GALLERY: GalleryPhotoItem[] = [
     src: "/images/office/office-desk-logo.jpg",
     caption: {
       bn: "চৌমুহনী প্রধান কার্যালয় — পৌর বিপনী বিতান (৩য় তলা), ডি.বি রোড",
-      en: "Chowmuhani Head Office — Paura Bipani Bitan (3rd Floor), D.B. Road",
+      en: "Chowmuhani Head Office — Paura Bipani Bitan (3rd Floor)",
     },
   },
   {
     src: "/images/office/office-lounge.jpg",
     caption: {
       bn: "ক্লায়েন্ট কনসালটেশন ও ব্লুপ্রিন্ট ব্রিফিং লাউঞ্জ",
-      en: "Client Architectural Consultation & Blueprint Briefing Lounge",
+      en: "Client Architectural Consultation & Briefing Lounge",
     },
   },
   {
     src: "/images/brand/founder-rezaul.jpg",
     caption: {
-      bn: "ইঞ্জিঃ রেজাউল হক (B.Eng Civil, D.Arch, IDEB #57239) — প্রধান প্রকৌশলী",
-      en: "Engr. Rezaul Hoque (B.Eng Civil, D.Arch, IDEB #57239) at Design Workstation",
+      bn: "ইঞ্জিঃ রেজাউল হক (B.Eng Civil, D.Arch, IDEB #57239)",
+      en: "Engr. Rezaul Hoque at CAD & Structural Workstation",
     },
   },
   {
     src: "/images/brand/founder-site.jpg",
     caption: {
-      bn: "সরাসরি নির্মাণ সাইটে কলাম ও ছাদ ঢালাই মান নিয়ন্ত্রণে ইঞ্জিঃ রেজাউল হক",
-      en: "Engr. Rezaul Hoque Leading On-Site Column & Slab Quality Inspection",
+      bn: "নির্মাণ সাইটে কলাম ও ছাদ ঢালাই মান নিয়ন্ত্রণে ইঞ্জিঃ রেজাউল হক",
+      en: "Engr. Rezaul Hoque Leading On-Site Structural Inspection",
     },
   },
 ];
@@ -119,10 +119,12 @@ export function OfficeAndHandoverShowcase({
   locale,
   officeGallery,
   handoverGallery,
+  showAllByDefault = false,
 }: {
   locale: Locale;
   officeGallery?: GalleryPhotoItem[];
   handoverGallery?: GalleryPhotoItem[];
+  showAllByDefault?: boolean;
 }) {
   const officeItems =
     Array.isArray(officeGallery) && officeGallery.length > 0
@@ -135,6 +137,9 @@ export function OfficeAndHandoverShowcase({
 
   const combined = [...officeItems, ...handoverItems];
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [showAllHandovers, setShowAllHandovers] = useState(showAllByDefault);
+
+  const visibleHandovers = showAllHandovers ? handoverItems : handoverItems.slice(0, 5);
 
   useEffect(() => {
     if (lightboxIdx === null) return;
@@ -154,34 +159,29 @@ export function OfficeAndHandoverShowcase({
   }, [lightboxIdx, combined.length]);
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-10">
       {/* Chowmuhani Head Office & On-Site Leadership */}
       <div>
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Building2 className="h-5 w-5" />
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-semibold text-primary">
+              <Building2 className="size-4" />
+              <span>{locale === "bn" ? "আমাদের কার্যালয় ও মাঠ পর্যায়ের নেতৃত্ব" : "Studio & Field Presence"}</span>
             </div>
-            <div>
-              <h3 className="text-lg font-extrabold text-foreground sm:text-xl">
-                {locale === "bn"
-                  ? "আমাদের চৌমুহনী প্রধান কার্যালয় ও অন-সাইট নেতৃত্ব"
-                  : "Chowmuhani Head Office & Field Engineering Leadership"}
-              </h3>
-              <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                <MapPin className="h-3.5 w-3.5 text-accent" />
-                <span>
-                  {locale === "bn"
-                    ? "পৌর বিপনী বিতান (পশ্চিম পাশের সিঁড়ি দিয়ে ৩য় তলায়), ডি.বি রোড, চৌমুহনী, নোয়াখালী"
-                    : "Paura Bipani Bitan (3rd Floor via West Staircase), D.B. Road, Chowmuhani, Noakhali"}
-                </span>
-              </p>
-            </div>
+            <h3 className="mt-1 text-balance text-xl font-bold text-foreground sm:text-2xl">
+              {locale === "bn"
+                ? "চৌমুহনী প্রধান কার্যালয় ও অন-সাইট ইঞ্জিনিয়ারিং"
+                : "Chowmuhani Head Office & On-Site Supervision"}
+            </h3>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1 text-xs font-bold text-primary">
-            <Award className="h-3.5 w-3.5 text-accent" />
-            <span>IDEB Reg #57239</span>
-          </span>
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <MapPin className="size-3.5 text-primary" />
+            <span>
+              {locale === "bn"
+                ? "পৌর বিপনী বিতান (৩য় তলা), ডি.বি রোড, চৌমুহনী"
+                : "Paura Bipani Bitan (3rd Floor), D.B. Road, Chowmuhani"}
+            </span>
+          </p>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -190,7 +190,7 @@ export function OfficeAndHandoverShowcase({
               key={item.src}
               type="button"
               onClick={() => setLightboxIdx(idx)}
-              className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card text-left shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg cursor-pointer"
+              className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-card text-left transition-colors duration-150 hover:border-primary/40"
             >
               <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
                 <Image
@@ -198,14 +198,14 @@ export function OfficeAndHandoverShowcase({
                   alt={item.caption[locale]}
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                 />
-                <div className="absolute top-2.5 right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/70 text-white opacity-0 backdrop-blur-xs transition-opacity group-hover:opacity-100">
-                  <Expand className="h-3.5 w-3.5" />
+                <div className="absolute top-2.5 right-2.5 flex size-7 items-center justify-center rounded-lg bg-slate-950/70 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                  <Expand className="size-3.5" />
                 </div>
               </div>
-              <div className="p-4">
-                <p className="text-xs font-bold leading-snug text-foreground sm:text-sm">
+              <div className="p-3.5">
+                <p className="line-clamp-2 text-pretty text-xs font-medium leading-relaxed text-foreground sm:text-[13px]">
                   {item.caption[locale]}
                 </p>
               </div>
@@ -215,50 +215,56 @@ export function OfficeAndHandoverShowcase({
       </div>
 
       {/* Client Blueprint Booklet Handover Moments */}
-      <div>
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
-              <FileCheck2 className="h-5 w-5" />
+      <div className="border-t border-border pt-8">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-semibold text-primary">
+              <FileCheck2 className="size-4" />
+              <span>{locale === "bn" ? "ড্রয়িং বুকলেট হস্তান্তর" : "Client Deliveries"}</span>
             </div>
-            <div>
-              <h3 className="text-lg font-extrabold text-foreground sm:text-xl">
-                {locale === "bn"
-                  ? "সম্মানিত ভবন মালিকদের হাতে পূর্ণাঙ্গ ড্রয়িং বুকলেট হস্তান্তর"
-                  : "Authentic Client Blueprint Handover & Site Verification Moments"}
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                {locale === "bn"
-                  ? "বাঁধাইকৃত আর্কিটেকচারাল, BNBC স্ট্রাকচারাল, ৩ডি ভিউ, পৌর অনুমোদন শিট ও ব্যাংক BOQ হস্তান্তরের বাস্তব চিত্র"
-                  : "Real handovers of bound A3 architectural, BNBC structural, 3D exterior, and municipal approval blueprint booklets"}
-              </p>
-            </div>
+            <h3 className="mt-1 text-balance text-xl font-bold text-foreground sm:text-2xl">
+              {locale === "bn"
+                ? "ভবন মালিকদের হাতে পূর্ণাঙ্গ ড্রয়িং বুকলেট হস্তান্তর"
+                : "Recent Blueprint Booklet Handovers"}
+            </h3>
           </div>
+
+          {handoverItems.length > 5 && (
+            <button
+              type="button"
+              onClick={() => setShowAllHandovers(!showAllHandovers)}
+              className="cursor-pointer rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+            >
+              {showAllHandovers
+                ? locale === "bn"
+                  ? "সংক্ষিপ্ত ভিউ"
+                  : "Show Fewer"
+                : locale === "bn"
+                  ? `সবগুলো ছবি দেখুন (${handoverItems.length})`
+                  : `View All ${handoverItems.length} Photos`}
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {handoverItems.map((item, idx) => {
+          {visibleHandovers.map((item, idx) => {
             const globalIndex = officeItems.length + idx;
             return (
               <button
                 key={item.src}
                 type="button"
                 onClick={() => setLightboxIdx(globalIndex)}
-                className="group relative aspect-4/5 cursor-pointer overflow-hidden rounded-2xl border border-border bg-muted text-left shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-accent/60 hover:shadow-xl"
+                className="group relative aspect-4/5 cursor-pointer overflow-hidden rounded-2xl border border-border bg-muted text-left transition-colors duration-150 hover:border-primary/50"
               >
                 <Image
                   src={item.src}
                   alt={item.caption[locale]}
                   fill
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
-                <div className="absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-slate-950/70 text-white opacity-0 transition-opacity group-hover:opacity-100">
-                  <Expand className="h-3.5 w-3.5" />
-                </div>
-                <div className="absolute inset-x-3 bottom-3">
-                  <p className="line-clamp-2 text-[11px] font-bold leading-snug text-white sm:text-xs">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent p-3 pt-10">
+                  <p className="line-clamp-2 text-pretty text-xs font-medium leading-snug text-white">
                     {item.caption[locale]}
                   </p>
                 </div>
@@ -280,9 +286,9 @@ export function OfficeAndHandoverShowcase({
             type="button"
             onClick={() => setLightboxIdx(null)}
             aria-label="Close lightbox"
-            className="absolute top-5 right-5 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white hover:bg-red-600"
+            className="absolute top-5 right-5 z-10 flex size-11 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white hover:bg-red-600"
           >
-            <X className="h-6 w-6" />
+            <X className="size-6" />
           </button>
 
           <button
@@ -292,9 +298,9 @@ export function OfficeAndHandoverShowcase({
               setLightboxIdx((lightboxIdx - 1 + combined.length) % combined.length);
             }}
             aria-label="Previous photo"
-            className="absolute left-4 z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white hover:bg-primary"
+            className="absolute left-4 z-10 flex size-12 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white hover:bg-primary"
           >
-            <ChevronLeft className="h-6 w-6" />
+            <ChevronLeft className="size-6" />
           </button>
 
           <button
@@ -304,13 +310,13 @@ export function OfficeAndHandoverShowcase({
               setLightboxIdx((lightboxIdx + 1) % combined.length);
             }}
             aria-label="Next photo"
-            className="absolute right-4 z-10 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white hover:bg-primary"
+            className="absolute right-4 z-10 flex size-12 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white hover:bg-primary"
           >
-            <ChevronRight className="h-6 w-6" />
+            <ChevronRight className="size-6" />
           </button>
 
           <div
-            className="relative h-[82vh] w-full max-w-4xl overflow-hidden rounded-2xl"
+            className="relative h-[82dvh] w-full max-w-4xl overflow-hidden rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <Image
@@ -320,9 +326,9 @@ export function OfficeAndHandoverShowcase({
               sizes="95vw"
               className="object-contain"
             />
-            <div className="absolute right-4 bottom-4 left-4 flex items-center justify-between gap-3 rounded-xl bg-slate-900/90 px-4 py-3 text-xs font-semibold text-white backdrop-blur-md sm:text-sm">
+            <div className="absolute right-4 bottom-4 left-4 flex items-center justify-between gap-3 rounded-xl bg-slate-900/90 px-4 py-3 text-xs font-medium text-white backdrop-blur-md sm:text-sm">
               <span>{combined[lightboxIdx].caption[locale]}</span>
-              <span className="shrink-0 font-mono text-amber-400">
+              <span className="shrink-0 font-mono text-amber-400 tabular-nums">
                 {lightboxIdx + 1} / {combined.length}
               </span>
             </div>

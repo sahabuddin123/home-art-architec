@@ -69,15 +69,15 @@ export default async function ServicesPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <section className="border-b border-border bg-blueprint py-14 sm:py-20">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-accent">
+      <section className="border-b border-border bg-blueprint py-14 sm:py-18">
+        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
+          <p className="text-xs font-semibold text-primary">
             {t.sections.servicesKicker}
           </p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+          <h1 className="mt-2 text-balance text-3xl font-bold text-foreground sm:text-4xl">
             {t.sections.servicesTitle}
           </h1>
-          <p data-aeo-summary="true" className="mt-4 text-base text-muted-foreground sm:text-lg">
+          <p data-aeo-summary="true" className="mt-3 text-pretty text-base text-muted-foreground">
             {t.sections.servicesSub}
           </p>
         </div>
@@ -103,26 +103,22 @@ export default async function ServicesPage({
                         alt={srv.title[locale]}
                         fill
                         sizes="(max-width: 1024px) 100vw, 32vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent" />
-                      <span className="absolute bottom-3 left-3 rounded-lg bg-slate-950/80 px-2.5 py-1 font-mono text-xs font-bold text-amber-400 backdrop-blur-xs">
-                        SERVICE #{String(idx + 1).padStart(2, "0")}
-                      </span>
                     </Link>
                   </div>
                 )}
 
                 <div className={`space-y-3 ${srv.image ? "lg:col-span-4" : "lg:col-span-7"}`}>
                   <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                      <ServiceIcon name={srv.icon} className="h-6 w-6" />
+                    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <ServiceIcon name={srv.icon} className="size-5" />
                     </div>
                     <div>
-                      <span className="font-mono text-xs font-bold text-accent">
-                        SERVICE #{String(idx + 1).padStart(2, "0")}
+                      <span className="font-mono text-xs font-semibold text-muted-foreground tabular-nums">
+                        {String(idx + 1).padStart(2, "0")}
                       </span>
-                      <h2 className="text-xl font-extrabold text-foreground sm:text-2xl">
+                      <h2 className="text-balance text-xl font-bold text-foreground sm:text-2xl">
                         <Link href={`/${locale}/services/${srv.slug}`} className="hover:text-primary">
                           {srv.title[locale]}
                         </Link>

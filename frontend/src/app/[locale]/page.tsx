@@ -4,20 +4,14 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
-  Award,
-  BookOpen,
   CheckCircle2,
   ChevronDown,
-  Globe2,
   MapPin,
-  MessageCircle,
   PhoneCall,
   Quote,
   ShieldCheck,
-  Sparkles,
   Star,
 } from "lucide-react";
-import { ENGINEERING_WORKFLOW } from "@/data/extendedData";
 import { UI_DICTIONARY } from "@/data/siteData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
@@ -40,7 +34,7 @@ export async function generateMetadata({
   const title =
     locale === "bn"
       ? "হোম আর্ট আর্কিটেক্টস্ (Home Art Architects) | স্থাপত্য ও প্রকৌশল পরামর্শ — চৌমুহনী, নোয়াখালী"
-      : "Home Art Architects | Architectural & BNBC Structural Engineering Consultancy — Chowmuhani, Noakhali";
+      : "Home Art Architects | Architectural & BNBC Structural Engineering — Chowmuhani, Noakhali";
 
   const description =
     locale === "bn"
@@ -103,6 +97,17 @@ export default async function HomePage({
   } = await fetchSiteBootstrap();
   const t = UI_DICTIONARY[locale];
 
+  // Curate 8 core disciplines on homepage so the grid stays balanced & breathable
+  const featuredServices = [
+    ...services.filter((s) => s.featured),
+    ...services.filter((s) => !s.featured),
+  ].slice(0, 8);
+
+  const heroSubtitleText =
+    locale === "en" && (uiContent.heroSubtitle.en?.length || 0) > 195
+      ? t.hero.subtitle
+      : uiContent.heroSubtitle[locale] || t.hero.subtitle;
+
   const jsonLd = buildUnifiedJsonLd({
     locale,
     settings,
@@ -120,119 +125,94 @@ export default async function HomePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* DYNAMIC ANNOUNCEMENT BANNER (Managed from Admin) */}
       {uiContent.announcementBanner?.enabled && (
-        <div className="border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 text-center text-xs font-bold text-amber-800 dark:text-amber-300">
+        <div className="border-b border-border bg-muted px-4 py-2 text-center text-xs font-medium text-foreground">
           {uiContent.announcementBanner[locale]}
         </div>
       )}
 
-      {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-blueprint border-b border-border pt-10 pb-16 sm:pt-16 sm:pb-24">
+      {/* HERO SECTION — Clean Editorial Architectural Balance */}
+      <section className="relative overflow-hidden border-b border-border bg-blueprint py-14 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            {/* Hero Copy */}
-            <div className="space-y-6 lg:col-span-7">
-              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-4 py-1.5 text-xs font-semibold text-primary">
-                <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                <span>{uiContent.heroBadge[locale] || t.hero.badge}</span>
-              </div>
-
-              <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem] lg:leading-[1.14]">
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            {/* Hero Typography */}
+            <div className="space-y-6 lg:col-span-6">
+              <h1 className="text-balance text-3xl font-extrabold leading-[1.18] text-foreground sm:text-4xl lg:text-[2.95rem]">
                 {uiContent.heroTitleLine1[locale] || t.hero.titleLine1}{" "}
-                <span className="bg-gradient-to-r from-primary via-blue-600 to-accent bg-clip-text text-transparent">
+                <span className="text-primary">
                   {uiContent.heroTitleHighlight[locale] || t.hero.titleHighlight}
                 </span>
               </h1>
 
               <p
                 data-aeo-summary="true"
-                className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+                className="max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-[17px]"
               >
-                {uiContent.heroSubtitle[locale] || t.hero.subtitle}
+                {heroSubtitleText}
               </p>
 
-              {/* Trust Badges */}
-              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-medium text-foreground/90">
-                <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 shadow-2xs">
-                  <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+              {/* Understated Architectural Credential Line */}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs font-medium text-muted-foreground sm:text-[13px]">
+                <span className="inline-flex items-center gap-1.5 text-foreground">
+                  <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
                   {locale === "bn"
-                    ? `নিবন্ধিত প্রকৌশলী (IDEB #${settings.founder.idebNo})`
-                    : `IDEB Certified Engineer (#${settings.founder.idebNo})`}
+                    ? `ইঞ্জিঃ রেজাউল হক (IDEB #${settings.founder.idebNo})`
+                    : `Engr. Rezaul Hoque (IDEB #${settings.founder.idebNo})`}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 shadow-2xs">
-                  <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
-                  {settings.contact.landmark[locale]}
+                <span className="hidden text-border sm:inline">•</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="size-4 text-primary" aria-hidden="true" />
+                  {locale === "bn" ? "চৌমুহনী, নোয়াখালী" : "Chowmuhani, Noakhali"}
                 </span>
               </div>
 
-              {/* CTAs */}
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              {/* Focused Dual CTA Hierarchy */}
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href={`/${locale}/contact`}
-                  className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-bold text-white shadow-lg transition-all duration-200 hover:bg-orange-700"
+                  className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-orange-700"
                 >
                   <span>{t.hero.primaryBtn}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
 
                 <Link
                   href={`/${locale}/projects`}
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-3.5 text-sm font-bold text-foreground shadow-xs transition-all duration-200 hover:border-primary hover:text-primary"
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-3.5 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-primary hover:text-primary"
                 >
                   <span>{t.hero.secondaryBtn}</span>
                 </Link>
-
-                <a
-                  href={`https://wa.me/${settings.contact.whatsappDigits}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3.5 text-sm font-bold text-emerald-700 dark:text-emerald-400 transition-all duration-200 hover:bg-emerald-500/20"
-                >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>{t.hero.whatsappBtn}</span>
-                </a>
               </div>
             </div>
 
-            {/* Hero Showcase Visual */}
-            <div className="relative lg:col-span-5">
-              <div className="relative overflow-hidden rounded-3xl border-2 border-border bg-card shadow-2xl">
-                <div className="relative aspect-4/5 w-full">
+            {/* Unobstructed Clean Architectural Render Frame */}
+            <div className="lg:col-span-6">
+              <div className="overflow-hidden rounded-3xl border border-border bg-card p-2 shadow-lg">
+                <div className="relative aspect-4/3 w-full overflow-hidden rounded-2xl bg-muted">
                   <Image
                     src={uiContent.heroImage || "/images/projects/proj-duplex-1.jpg"}
-                    alt="Home Art Architects 6-Storey Modern Residential Apartment 3D Render"
+                    alt="Home Art Architects Residential Building Design"
                     fill
                     priority
-                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
-                  <div className="absolute right-4 bottom-4 left-4 rounded-2xl border border-white/15 bg-slate-950/80 p-4 text-white backdrop-blur-md">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-400">
-                      &ldquo;{settings.motto.en}&rdquo;
-                    </p>
-                    <p className="mt-1 text-base font-bold">
-                      {projects[0]?.title[locale]}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-300">
-                      {projects[0]?.location[locale]} • {projects[0]?.floors[locale]}
-                    </p>
-                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Stats Strip */}
-          <div className="mt-14 grid grid-cols-2 gap-4 rounded-3xl border border-border bg-card p-6 shadow-sm sm:grid-cols-4 sm:p-8">
+          {/* Key Firm Metrics (Tabular Nums) */}
+          <div className="mt-14 grid grid-cols-2 gap-6 rounded-2xl border border-border bg-card p-6 sm:grid-cols-4 sm:p-8">
             {settings.stats.map((st, i) => (
               <div
                 key={i}
-                className="flex flex-col items-center justify-center border-border text-center sm:border-r sm:last:border-r-0"
+                className="flex flex-col items-start justify-center border-border sm:items-center sm:border-r sm:text-center sm:last:border-r-0"
               >
-                <span className="text-2xl font-extrabold text-primary sm:text-4xl">{st.value}</span>
-                <span className="mt-1 text-xs font-medium text-muted-foreground sm:text-sm">
+                <span className="text-2xl font-extrabold text-foreground tabular-nums sm:text-3xl">
+                  {st.value}
+                </span>
+                <span className="mt-1 text-xs font-medium text-muted-foreground sm:text-[13px]">
                   {st.label[locale]}
                 </span>
               </div>
@@ -241,131 +221,111 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* 14 SERVICES SECTION */}
-      <section id="services" className="py-16 sm:py-24">
+      {/* CORE ARCHITECTURAL & ENGINEERING SERVICES (8 Curated Cards) */}
+      <section id="services" className="py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-accent">
-              {t.sections.servicesKicker}
-            </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-              {t.sections.servicesTitle}
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {t.sections.servicesSub}
-            </p>
+          <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold text-primary">
+                {t.sections.servicesKicker}
+              </p>
+              <h2 className="mt-2 text-balance text-2xl font-bold text-foreground sm:text-3xl">
+                {t.sections.servicesTitle}
+              </h2>
+              <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {t.sections.servicesSub}
+              </p>
+            </div>
+            <Link
+              href={`/${locale}/services`}
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+            >
+              <span>{t.sections.viewAllServices}</span>
+              <ArrowRight className="size-4" />
+            </Link>
           </div>
 
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {services.map((srv, idx) => (
-              <div
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {featuredServices.map((srv) => (
+              <Link
                 key={srv.slug}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
+                href={`/${locale}/services/${srv.slug}`}
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-150 hover:border-primary/40"
               >
                 <div>
                   {srv.image && (
-                    <Link
-                      href={`/${locale}/services/${srv.slug}`}
-                      className="relative block aspect-16/10 w-full overflow-hidden bg-muted"
-                    >
+                    <div className="relative aspect-16/10 w-full overflow-hidden bg-muted">
                       <Image
                         src={srv.image}
                         alt={srv.title[locale]}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
-                      <div className="absolute right-3 bottom-2.5 left-3 flex items-center justify-between">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
-                          <ServiceIcon name={srv.icon} className="h-4 w-4" />
-                        </div>
-                        <span className="rounded-md bg-slate-950/75 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-400 backdrop-blur-xs">
-                          #{String(idx + 1).padStart(2, "0")}
-                        </span>
-                      </div>
-                    </Link>
+                    </div>
                   )}
 
-                  <div className="p-5 pb-3">
-                    {!srv.image && (
-                      <div className="mb-4 flex items-center justify-between">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                          <ServiceIcon name={srv.icon} className="h-5 w-5" />
-                        </div>
-                        <span className="font-mono text-xs font-bold text-muted-foreground/60">
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                      </div>
-                    )}
-                    <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
-                      <Link href={`/${locale}/services/${srv.slug}`}>{srv.title[locale]}</Link>
+                  <div className="p-5">
+                    <div className="mb-3 inline-flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <ServiceIcon name={srv.icon} className="size-4" />
+                    </div>
+                    <h3 className="text-balance text-base font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
+                      {srv.title[locale]}
                     </h3>
-                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                    <p className="mt-2 line-clamp-2 text-pretty text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
                       {srv.shortDescription[locale]}
                     </p>
                   </div>
                 </div>
 
-                <div className="mx-5 mb-5 border-t border-border/70 pt-3">
-                  <Link
-                    href={`/${locale}/services/${srv.slug}`}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-accent"
-                  >
-                    <span>{locale === "bn" ? "কাজের ধাপ ও ডেলিভারেবল" : "Workflow & Deliverables"}</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
+                <div className="mx-5 mb-5 flex items-center justify-between border-t border-border/70 pt-3 text-xs font-semibold text-primary">
+                  <span>{locale === "bn" ? "বিস্তারিত দেখুন" : "Service Details"}</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
                 </div>
-              </div>
+              </Link>
             ))}
-          </div>
-
-          <div className="mt-10 text-center">
-            <Link
-              href={`/${locale}/services`}
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-3 text-sm font-bold text-foreground shadow-xs hover:border-primary hover:text-primary"
-            >
-              <span>{t.sections.viewAllServices}</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
           </div>
         </div>
       </section>
 
-      {/* PORTFOLIO SECTION */}
-      <section className="border-y border-border bg-muted/50 py-16 sm:py-24">
+      {/* FEATURED PORTFOLIO (6 Curated Case Studies on Homepage) */}
+      <section className="border-y border-border bg-muted/40 py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-widest text-accent">
+              <p className="text-xs font-semibold text-primary">
                 {t.sections.projectsKicker}
               </p>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+              <h2 className="mt-2 text-balance text-2xl font-bold text-foreground sm:text-3xl">
                 {t.sections.projectsTitle}
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+              <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
                 {t.sections.projectsSub}
               </p>
             </div>
             <Link
               href={`/${locale}/projects`}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 transition-colors"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
             >
-              <span>{t.sections.viewAllProjects}</span>
-              <ArrowRight className="h-4 w-4" />
+              <span>
+                {locale === "bn"
+                  ? `সব প্রজেক্ট দেখুন (${projects.length})`
+                  : `View All ${projects.length} Projects`}
+              </span>
+              <ArrowRight className="size-4" />
             </Link>
           </div>
 
-          <ProjectPortfolioGrid locale={locale} projects={projects} />
+          <ProjectPortfolioGrid locale={locale} projects={projects} limit={6} />
         </div>
       </section>
 
-      {/* PRINCIPAL ENGINEER / LEADERSHIP AUTHORITY (E-E-A-T) */}
-      <section className="py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid items-center gap-10 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-10 lg:grid-cols-12">
+      {/* PRINCIPAL ENGINEER & CHOWMUHANI OFFICE SHOWCASE */}
+      <section className="py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl space-y-16 px-4 sm:px-6">
+          <div className="grid items-center gap-10 rounded-3xl border border-border bg-card p-6 sm:p-10 lg:grid-cols-12">
             <div className="space-y-3 lg:col-span-4">
-              <div className="relative mx-auto aspect-4/5 max-w-xs overflow-hidden rounded-3xl border-2 border-primary/20 shadow-lg">
+              <div className="relative mx-auto aspect-4/5 max-w-xs overflow-hidden rounded-2xl border border-border bg-muted">
                 <Image
                   src={settings.founder.image}
                   alt={settings.founder.name.en}
@@ -374,42 +334,43 @@ export default async function HomePage({
                   className="object-cover"
                 />
               </div>
-              <div className="mx-auto flex max-w-xs items-center gap-3 rounded-2xl border border-border bg-background p-2.5">
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-border">
+              <div className="mx-auto flex max-w-xs items-center gap-3 rounded-xl border border-border bg-background p-2.5">
+                <div className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-border">
                   <Image
                     src={settings.founder.siteImage || "/images/brand/founder-site.jpg"}
                     alt={`${settings.founder.name.en} on construction site`}
                     fill
-                    sizes="64px"
+                    sizes="56px"
                     className="object-cover"
                   />
                 </div>
-                <p className="text-xs font-semibold leading-snug text-muted-foreground">
+                <p className="text-pretty text-xs font-medium leading-snug text-muted-foreground">
                   {locale === "bn"
-                    ? "অফিস ডিজাইন ডেস্ক থেকে সরাসরি নির্মাণ সাইটে প্রকৌশল তদারকি"
-                    : "Direct accountability from CAD workstation to active construction site"}
+                    ? "অফিস ডেস্ক থেকে সরাসরি নির্মাণ সাইটে প্রকৌশল তদারকি"
+                    : "Direct oversight from CAD studio to active construction site"}
                 </p>
               </div>
             </div>
 
             <div className="space-y-5 lg:col-span-8">
-              <div className="inline-flex items-center gap-2 rounded-full bg-accent/10 px-3.5 py-1 text-xs font-bold text-accent">
-                <Award className="h-4 w-4" aria-hidden="true" />
-                <span>{t.sections.founderKicker}</span>
-              </div>
-
-              <h2 className="text-2xl font-extrabold text-foreground sm:text-3xl">
-                {settings.founder.name[locale]}
-              </h2>
-              <p className="text-sm font-semibold text-primary sm:text-base">
-                {settings.founder.role[locale]} • {settings.founder.qualifications[locale]}
+              <p className="text-xs font-semibold text-primary">
+                {t.sections.founderKicker}
               </p>
 
-              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+              <div>
+                <h2 className="text-balance text-2xl font-bold text-foreground sm:text-3xl">
+                  {settings.founder.name[locale]}
+                </h2>
+                <p className="mt-1 text-sm font-medium text-muted-foreground sm:text-base">
+                  {settings.founder.role[locale]} • {settings.founder.qualifications[locale]}
+                </p>
+              </div>
+
+              <p className="text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
                 {settings.founder.experienceNote[locale]}
               </p>
 
-              <div className="grid gap-3 pt-2 sm:grid-cols-2">
+              <div className="grid gap-3 pt-1 sm:grid-cols-2">
                 {[
                   locale === "bn"
                     ? "BNBC-২০২০ বিল্ডিং কোড অনুযায়ী ভূমিকম্প সহনীয় ডিজাইন"
@@ -419,39 +380,39 @@ export default async function HomePage({
                     : "36,000+ Sq.Ft Commercial Rebar & Slab Casting Supervision",
                   locale === "bn"
                     ? "পৌরসভা, উপজেলা পরিষদ ও সিডিএ (CDA) অনুমোদন স্পেশালিস্ট"
-                    : "Municipality (Paurashava), Upazila & CDA Plan Approval Specialist",
+                    : "Municipality (Paurashava), Upazila & CDA Approval Specialist",
                   locale === "bn"
                     ? "প্রবাসীদের জন্য হোয়াটসঅ্যাপে লাইভ ভিডিও সাইট রিপোর্টিং"
                     : "Dedicated NRB Remote Design & Live Video Site Reporting",
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-2.5 text-sm text-foreground">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
-                    <span>{item}</span>
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span className="text-pretty">{item}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 pt-3">
+              <div className="flex flex-wrap items-center gap-4 pt-2">
                 <a
                   href="tel:+8801622017355"
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-blue-800 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-800 tabular-nums"
                 >
-                  <PhoneCall className="h-4 w-4" />
+                  <PhoneCall className="size-4" />
                   <span>{settings.contact.phonePrimary}</span>
                 </a>
                 <Link
                   href={`/${locale}/about`}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-accent"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
                 >
-                  <span>{locale === "bn" ? "বিস্তারিত প্রোফাইল দেখুন" : "Read Full Firm Profile"}</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <span>{locale === "bn" ? "বিস্তারিত প্রোফাইল দেখুন" : "Read Firm Profile"}</span>
+                  <ArrowRight className="size-4" />
                 </Link>
               </div>
             </div>
           </div>
 
           {/* CHOWMUHANI HEAD OFFICE & CLIENT BLUEPRINT HANDOVER SHOWCASE */}
-          <div className="mt-16 rounded-3xl border border-border bg-muted/30 p-6 sm:p-10">
+          <div className="rounded-3xl border border-border bg-muted/30 p-6 sm:p-10">
             <OfficeAndHandoverShowcase
               locale={locale}
               officeGallery={uiContent.officeGallery}
@@ -461,31 +422,28 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* 6-STAGE ENGINEERING & NRB REMOTE WORKFLOW */}
-      <section className="border-t border-border bg-slate-950 py-16 text-white sm:py-24">
+      {/* 6-STAGE ENGINEERING WORKFLOW */}
+      <section className="border-t border-border bg-slate-950 py-20 text-white sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full bg-amber-400/15 px-3.5 py-1 text-xs font-bold text-amber-300">
-                <Globe2 className="h-4 w-4" />
-                <span>
-                  {locale === "bn"
-                    ? "স্থানীয় ও প্রবাসী (NRB) ক্লায়েন্টদের ৬-ধাপের রোডম্যাপ"
-                    : "6-Stage Local & NRB Remote Engineering Workflow"}
-                </span>
-              </div>
-              <h2 className="mt-3 text-2xl font-extrabold sm:text-4xl">
+              <p className="text-xs font-semibold text-amber-400">
+                {locale === "bn"
+                  ? "স্থানীয় ও প্রবাসী (NRB) ক্লায়েন্টদের ৬-ধাপের প্রক্রিয়া"
+                  : "6-Stage Engineering Process"}
+              </p>
+              <h2 className="mt-2 text-balance text-2xl font-bold sm:text-3xl">
                 {locale === "bn"
                   ? "ডিজিটাল সার্ভে ও সয়েল টেস্ট থেকে শুরু করে অন-সাইট ঢালাই সুপারভিশন"
-                  : "End-to-End Accountability From Soil Boring to Concrete Casting"}
+                  : "Structured Delivery From Soil Boring to Concrete Casting"}
               </h2>
             </div>
             <Link
               href={`/${locale}/packages`}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-white hover:bg-orange-700"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-slate-500"
             >
-              <span>{locale === "bn" ? "ডিজাইন প্যাকেজ ও ফি দেখুন" : "Compare Design Packages"}</span>
-              <ArrowRight className="h-4 w-4" />
+              <span>{locale === "bn" ? "ডিজাইন প্যাকেজ দেখুন" : "Compare Design Packages"}</span>
+              <ArrowRight className="size-4" />
             </Link>
           </div>
 
@@ -493,19 +451,21 @@ export default async function HomePage({
             {workflow.map((wf) => (
               <div
                 key={wf.step}
-                className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/90 p-6 transition-colors hover:border-amber-400/50"
+                className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/80 p-6"
               >
                 <div>
-                  <span className="font-mono text-xl font-black text-amber-400">
-                    STEP {wf.step}
+                  <span className="font-mono text-xs font-bold text-amber-400 tabular-nums">
+                    {wf.step}
                   </span>
-                  <h3 className="mt-2 text-lg font-bold text-white">{wf.title[locale]}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                  <h3 className="mt-2 text-balance text-base font-bold text-white sm:text-lg">
+                    {wf.title[locale]}
+                  </h3>
+                  <p className="mt-2 text-pretty text-xs leading-relaxed text-slate-300 sm:text-sm">
                     {wf.description[locale]}
                   </p>
                 </div>
-                <div className="mt-4 border-t border-slate-800 pt-3 text-xs font-semibold text-emerald-400">
-                  ✓ {wf.output[locale]}
+                <div className="mt-5 border-t border-slate-800 pt-3 text-xs font-medium text-slate-300">
+                  → {wf.output[locale]}
                 </div>
               </div>
             ))}
@@ -513,45 +473,51 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* DESIGN PACKAGES & PRICING PREVIEW */}
-      <section className="border-t border-border py-16 sm:py-24">
+      {/* DESIGN PACKAGES & PRICING */}
+      <section className="border-t border-border py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-accent">
-              {locale === "bn" ? "ডিজাইন ফি ও প্যাকেজসমূহ" : "Transparent Design Packages"}
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-semibold text-primary">
+              {locale === "bn" ? "ডিজাইন ফি ও প্যাকেজসমূহ" : "Design Packages"}
             </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+            <h2 className="mt-2 text-balance text-2xl font-bold text-foreground sm:text-3xl">
               {locale === "bn"
                 ? "আপনার ভবনের জন্য উপযুক্ত ড্রয়িং ও সুপারভিশন প্যাকেজ"
-                : "Clear Per-Sq.Ft Architectural & Structural Packages"}
+                : "Transparent Per-Sq.Ft Architectural & Structural Suites"}
             </h2>
           </div>
 
-          <div className="mt-12 grid gap-7 lg:grid-cols-3">
+          <div className="mt-12 grid gap-6 lg:grid-cols-3">
             {packages.map((pkg) => (
               <div
                 key={pkg.slug}
-                className={`flex flex-col justify-between rounded-3xl border p-6 sm:p-7 ${
+                className={`flex flex-col justify-between rounded-2xl border bg-card p-6 sm:p-7 ${
                   pkg.highlighted
-                    ? "border-2 border-primary bg-card shadow-xl"
-                    : "border-border bg-card shadow-xs"
+                    ? "border-2 border-primary shadow-md"
+                    : "border-border"
                 }`}
               >
                 <div>
                   {pkg.badge[locale] && (
                     <span
-                      className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${
-                        pkg.highlighted ? "bg-accent text-white" : "bg-primary/10 text-primary"
+                      className={`inline-block rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                        pkg.highlighted
+                          ? "bg-primary text-white"
+                          : "bg-muted text-muted-foreground"
                       }`}
                     >
                       {pkg.badge[locale]}
                     </span>
                   )}
-                  <h3 className="mt-3 text-xl font-extrabold text-foreground">{pkg.name[locale]}</h3>
-                  <p className="mt-1.5 text-xs text-muted-foreground">{pkg.idealFor[locale]}</p>
+                  <h3 className="mt-3 text-balance text-lg font-bold text-foreground sm:text-xl">
+                    {pkg.name[locale]}
+                  </h3>
+                  <p className="mt-1.5 text-pretty text-xs leading-relaxed text-muted-foreground">
+                    {pkg.idealFor[locale]}
+                  </p>
 
-                  <div className="my-5 rounded-2xl border border-border bg-background p-4">
-                    <p className="text-2xl font-extrabold text-primary sm:text-3xl">
+                  <div className="my-5 rounded-xl border border-border bg-background p-4">
+                    <p className="text-2xl font-extrabold text-foreground tabular-nums">
                       {pkg.rateLabel[locale]}
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">{pkg.unit[locale]}</p>
@@ -560,8 +526,8 @@ export default async function HomePage({
                   <ul className="space-y-2.5">
                     {pkg.features[locale].map((f, i) => (
                       <li key={i} className="flex items-start gap-2 text-sm text-foreground">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                        <span>{f}</span>
+                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                        <span className="text-pretty">{f}</span>
                       </li>
                     ))}
                   </ul>
@@ -569,12 +535,14 @@ export default async function HomePage({
 
                 <Link
                   href={`/${locale}/contact?service=${encodeURIComponent(pkg.name[locale])}`}
-                  className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white ${
-                    pkg.highlighted ? "bg-accent hover:bg-orange-700" : "bg-primary hover:bg-blue-800"
+                  className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors ${
+                    pkg.highlighted
+                      ? "bg-primary text-white hover:bg-blue-800"
+                      : "border border-border bg-background text-foreground hover:border-primary hover:text-primary"
                   }`}
                 >
-                  <span>{locale === "bn" ? "কোটেশন রিকোয়েস্ট করুন" : "Get Exact Package Quote"}</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <span>{locale === "bn" ? "কোটেশন রিকোয়েস্ট করুন" : "Request Package Quote"}</span>
+                  <ArrowRight className="size-4" />
                 </Link>
               </div>
             ))}
@@ -583,16 +551,16 @@ export default async function HomePage({
       </section>
 
       {/* INTERACTIVE CONSTRUCTION BUDGET CALCULATOR */}
-      <section className="border-t border-border bg-blueprint py-16 sm:py-24">
+      <section className="border-t border-border bg-muted/40 py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mx-auto mb-10 max-w-3xl text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-accent">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <p className="text-xs font-semibold text-primary">
               {t.sections.calculatorKicker}
             </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+            <h2 className="mt-2 text-balance text-2xl font-bold text-foreground sm:text-3xl">
               {t.sections.calculatorTitle}
             </h2>
-            <p className="mt-3 text-sm text-muted-foreground sm:text-base">
+            <p className="mt-2 text-pretty text-sm text-muted-foreground sm:text-base">
               {t.sections.calculatorSub}
             </p>
           </div>
@@ -601,24 +569,28 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* GEO REGIONAL SERVICE COVERAGE */}
+      {/* REGIONAL SERVICE COVERAGE */}
       <section className="border-t border-border bg-slate-950 py-14 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <p className="text-xs font-bold uppercase tracking-widest text-amber-400">
+              <p className="text-xs font-semibold text-amber-400">
                 {t.sections.geoKicker}
               </p>
-              <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">{t.sections.geoTitle}</h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300">{t.sections.geoSub}</p>
+              <h2 className="mt-2 text-balance text-xl font-bold sm:text-2xl">
+                {t.sections.geoTitle}
+              </h2>
+              <p className="mt-2 text-pretty text-sm leading-relaxed text-slate-300">
+                {t.sections.geoSub}
+              </p>
             </div>
-            <div className="flex flex-wrap gap-2.5 lg:col-span-6">
+            <div className="flex flex-wrap gap-2 lg:col-span-6">
               {settings.serviceAreas[locale].map((city) => (
                 <span
                   key={city}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-200 sm:text-sm"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 sm:text-[13px]"
                 >
-                  <MapPin className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                  <MapPin className="size-3.5 text-amber-400" aria-hidden="true" />
                   {city}
                 </span>
               ))}
@@ -628,16 +600,16 @@ export default async function HomePage({
       </section>
 
       {/* CLIENT & NRB TESTIMONIALS */}
-      <section className="border-t border-border bg-muted/40 py-16 sm:py-24">
+      <section className="border-t border-border py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-accent">
-              {locale === "bn" ? "ভবন মালিক ও প্রবাসীদের মতামত" : "Landowner & NRB Client Stories"}
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-semibold text-primary">
+              {locale === "bn" ? "ভবন মালিক ও প্রবাসীদের মতামত" : "Client Testimonials"}
             </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+            <h2 className="mt-2 text-balance text-2xl font-bold text-foreground sm:text-3xl">
               {locale === "bn"
                 ? "বৃহত্তর নোয়াখালী ও প্রবাসীদের আস্থার প্রতীক"
-                : "Trusted Across Greater Noakhali & By Expatriate Families Worldwide"}
+                : "Trusted by Landowners & NRB Families Worldwide"}
             </h2>
           </div>
 
@@ -645,33 +617,33 @@ export default async function HomePage({
             {testimonials.map((tm) => (
               <div
                 key={tm.id}
-                className="flex flex-col justify-between rounded-3xl border border-border bg-card p-6 shadow-xs"
+                className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6"
               >
                 <div>
                   <div className="mb-4 flex items-center justify-between">
                     <div className="flex items-center gap-1 text-amber-400">
                       {Array.from({ length: tm.rating }).map((_, idx) => (
-                        <Star key={idx} className="h-4 w-4 fill-amber-400" />
+                        <Star key={idx} className="size-4 fill-amber-400" />
                       ))}
                     </div>
                     {tm.isNrb && (
-                      <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="rounded-md bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-foreground">
                         NRB Client
                       </span>
                     )}
                   </div>
-                  <Quote className="mb-2 h-6 w-6 text-primary/30" />
-                  <p className="text-sm leading-relaxed text-foreground">
+                  <Quote className="mb-2 size-5 text-muted-foreground/40" />
+                  <p className="text-pretty text-sm leading-relaxed text-foreground">
                     &ldquo;{tm.quote[locale]}&rdquo;
                   </p>
                 </div>
 
                 <div className="mt-6 border-t border-border pt-4">
-                  <p className="text-sm font-extrabold text-foreground">{tm.clientName[locale]}</p>
+                  <p className="text-sm font-bold text-foreground">{tm.clientName[locale]}</p>
                   <p className="text-xs text-muted-foreground">
                     {tm.role[locale]} • {tm.location[locale]}
                   </p>
-                  <p className="mt-1 text-[11px] font-semibold text-primary">
+                  <p className="mt-1 text-xs font-medium text-primary">
                     {tm.projectType[locale]}
                   </p>
                 </div>
@@ -682,28 +654,25 @@ export default async function HomePage({
       </section>
 
       {/* ENGINEERING INSIGHTS & GUIDES PREVIEW */}
-      <section className="border-t border-border py-16 sm:py-24">
+      <section className="border-t border-border bg-muted/30 py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-accent">
-                <BookOpen className="h-4 w-4" />
-                <span>
-                  {locale === "bn" ? "সিভিল ইঞ্জিনিয়ারিং গাইড" : "Engineering Knowledge Hub"}
-                </span>
-              </div>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+              <p className="text-xs font-semibold text-primary">
+                {locale === "bn" ? "সিভিল ইঞ্জিনিয়ারিং গাইড" : "Engineering Guides"}
+              </p>
+              <h2 className="mt-2 text-balance text-2xl font-bold text-foreground sm:text-3xl">
                 {locale === "bn"
-                  ? "সয়েল টেস্ট, প্ল্যান অনুমোদন ও নিরাপদ নির্মাণের বাস্তব গাইডলাইন"
-                  : "Technical Guides on Soil Testing, Approvals & Rebar Quality"}
+                  ? "সয়েল টেস্ট, প্ল্যান অনুমোদন ও নিরাপদ নির্মাণের গাইডলাইন"
+                  : "Practical Guides on Soil Testing, Approvals & Construction"}
               </h2>
             </div>
             <Link
               href={`/${locale}/insights`}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-bold text-foreground hover:border-primary hover:text-primary"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
             >
               <span>{locale === "bn" ? "সবগুলো গাইড পড়ুন" : "Browse All Guides"}</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="size-4" />
             </Link>
           </div>
 
@@ -711,7 +680,7 @@ export default async function HomePage({
             {articles.slice(0, 4).map((art) => (
               <article
                 key={art.slug}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card shadow-2xs transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-150 hover:border-primary/40"
               >
                 <div>
                   <Link
@@ -723,17 +692,17 @@ export default async function HomePage({
                       alt={art.title[locale]}
                       fill
                       sizes="(max-width: 768px) 100vw, 25vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                     />
                   </Link>
                   <div className="p-5">
-                    <span className="text-[11px] font-bold text-accent">
+                    <span className="text-xs font-semibold text-primary">
                       {art.categoryLabel[locale]}
                     </span>
-                    <h3 className="mt-1.5 line-clamp-2 text-sm font-extrabold leading-snug text-foreground group-hover:text-primary">
+                    <h3 className="mt-1.5 line-clamp-2 text-balance text-sm font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
                       <Link href={`/${locale}/insights/${art.slug}`}>{art.title[locale]}</Link>
                     </h3>
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                    <p className="mt-2 line-clamp-2 text-pretty text-xs leading-relaxed text-muted-foreground">
                       {art.excerpt[locale]}
                     </p>
                   </div>
@@ -741,10 +710,10 @@ export default async function HomePage({
                 <div className="border-t border-border/70 px-5 py-3">
                   <Link
                     href={`/${locale}/insights/${art.slug}`}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-accent"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                   >
-                    <span>{locale === "bn" ? "বিস্তারিত পড়ুন" : "Read Article"}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                    <span>{locale === "bn" ? "বিস্তারিত পড়ুন" : "Read Guide"}</span>
+                    <ArrowUpRight className="size-3.5" />
                   </Link>
                 </div>
               </article>
@@ -753,33 +722,35 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* AEO FAQ KNOWLEDGE BASE */}
-      <section id="faq" data-aeo-faq="true" className="py-16 sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+      {/* FREQUENTLY ASKED QUESTIONS */}
+      <section id="faq" data-aeo-faq="true" className="border-t border-border py-20 sm:py-24">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <div className="text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-accent">
+            <p className="text-xs font-semibold text-primary">
               {t.sections.faqKicker}
             </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+            <h2 className="mt-2 text-balance text-2xl font-bold text-foreground sm:text-3xl">
               {t.sections.faqTitle}
             </h2>
-            <p className="mt-3 text-sm text-muted-foreground sm:text-base">{t.sections.faqSub}</p>
+            <p className="mt-2 text-pretty text-sm text-muted-foreground sm:text-base">
+              {t.sections.faqSub}
+            </p>
           </div>
 
-          <div className="mt-10 space-y-4">
+          <div className="mt-10 space-y-3">
             {faqs.map((faq) => (
               <details
                 key={faq.id}
-                className="group rounded-2xl border border-border bg-card p-5 shadow-2xs open:border-primary/50"
+                className="group rounded-2xl border border-border bg-card p-5 open:border-primary/40"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-foreground">
-                  <span>{faq.question[locale]}</span>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold text-foreground">
+                  <span className="text-balance">{faq.question[locale]}</span>
                   <ChevronDown
-                    className="h-5 w-5 shrink-0 text-primary transition-transform duration-200 group-open:rotate-180"
+                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-180"
                     aria-hidden="true"
                   />
                 </summary>
-                <p className="mt-3 border-t border-border/70 pt-3 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-3 border-t border-border/70 pt-3 text-pretty text-sm leading-relaxed text-muted-foreground">
                   {faq.answer[locale]}
                 </p>
               </details>
@@ -788,32 +759,34 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* LEAD CONSULTATION & OFFICE LOCATION */}
-      <section id="contact" className="border-t border-border bg-muted/40 py-16 sm:py-24">
+      {/* CONSULTATION & OFFICE CONTACT */}
+      <section id="contact" className="border-t border-border bg-muted/40 py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-5">
-              <p className="text-xs font-bold uppercase tracking-widest text-accent">
-                {t.sections.contactKicker}
-              </p>
-              <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-                {t.sections.contactTitle}
-              </h2>
-              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {t.sections.contactSub}
-              </p>
+              <div>
+                <p className="text-xs font-semibold text-primary">
+                  {t.sections.contactKicker}
+                </p>
+                <h2 className="mt-2 text-balance text-2xl font-bold text-foreground sm:text-3xl">
+                  {t.sections.contactTitle}
+                </h2>
+                <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  {t.sections.contactSub}
+                </p>
+              </div>
 
-              <div className="space-y-4 rounded-3xl border border-border bg-card p-6 shadow-xs">
+              <div className="space-y-4 rounded-2xl border border-border bg-card p-6">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                  <p className="text-xs font-semibold text-primary">
                     {locale === "bn" ? "প্রধান কার্যালয় (চৌমুহনী)" : "Head Office (Chowmuhani)"}
                   </p>
-                  <p className="mt-1 text-sm font-medium text-foreground">
+                  <p className="mt-1 text-pretty text-sm font-medium text-foreground">
                     {settings.contact.address[locale]}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 border-t border-border pt-4 tabular-nums sm:grid-cols-2">
                   <div>
                     <p className="text-xs text-muted-foreground">
                       {locale === "bn" ? "হোয়াটসঅ্যাপ ও হটলাইন" : "WhatsApp & Hotline"}
@@ -836,7 +809,7 @@ export default async function HomePage({
                 </div>
 
                 <div className="border-t border-border pt-4 text-xs text-muted-foreground">
-                  <p className="font-semibold text-foreground">{settings.contact.hours[locale]}</p>
+                  <p className="font-medium text-foreground">{settings.contact.hours[locale]}</p>
                   <p className="mt-1">{settings.contact.emailOfficial}</p>
                 </div>
               </div>
