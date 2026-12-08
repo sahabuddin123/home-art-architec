@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
   Activity,
   BarChart3,
+  Bell,
   BookOpen,
   Briefcase,
   Calculator,
@@ -14,24 +16,29 @@ import {
   Edit3,
   ExternalLink,
   FolderKanban,
+  Globe,
   HelpCircle,
   ImagePlus,
   LayoutDashboard,
   Lock,
   LogOut,
+  Menu,
   MessageSquareQuote,
   Package,
   Plus,
   RefreshCw,
+  Search,
   Server,
   Settings,
   ShieldAlert,
   Trash2,
   Upload,
   Users,
+  X,
   Zap,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AdminOverviewWidgets } from "@/components/admin/AdminOverviewWidgets";
 import { BrandLogoSvg } from "@/components/ui/BrandLogoSvg";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
@@ -158,6 +165,8 @@ export function AdminDashboardClient() {
 
   const [data, setData] = useState<FullDashboardPayload | null>(null);
   const [activeModule, setActiveModule] = useState<AdminModule>("overview");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [globalQuery, setGlobalQuery] = useState("");
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   // Leads filters
@@ -509,18 +518,24 @@ export function AdminDashboardClient() {
   }, [data?.leads, leadFilter, leadSearch]);
 
   // =========================================================
-  // LOGIN VIEW
+  // LOGIN VIEW (Clean Modern SaaS Aesthetic)
   // =========================================================
   if (!token) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-blueprint px-4 py-12">
-        <div className="w-full max-w-md rounded-3xl border border-border bg-card p-8 shadow-2xl">
-          <div className="mb-6 flex items-center justify-between">
+      <div className="flex min-h-dvh items-center justify-center bg-[#f4f5f7] px-4 py-12 dark:bg-[#0b0f17]">
+        <div className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-8 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+          <div className="mb-7 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <BrandLogoSvg className="h-11 w-11" />
+              <div className="flex size-11 items-center justify-center rounded-2xl bg-[#111315] p-2 text-white">
+                <BrandLogoSvg className="size-7" />
+              </div>
               <div>
-                <h1 className="text-lg font-extrabold text-foreground">Home Art Enterprise Admin</h1>
-                <p className="text-xs text-muted-foreground">PostgreSQL 18 • Redis Cache • Sanctum Guard</p>
+                <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                  Home Art Studio
+                </h1>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Sign in to manage projects, leads &amp; CMS
+                </p>
               </div>
             </div>
             <ThemeToggle />
@@ -528,8 +543,8 @@ export function AdminDashboardClient() {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label htmlFor="adm-email" className="mb-1 block text-xs font-bold text-foreground">
-                Administrator Email
+              <label htmlFor="adm-email" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Email Address
               </label>
               <input
                 id="adm-email"
@@ -538,12 +553,12 @@ export function AdminDashboardClient() {
                 autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground focus:border-primary focus:outline-none"
+                className="min-h-11 w-full rounded-xl border border-slate-200 bg-[#f8f9fb] px-4 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
             </div>
 
             <div>
-              <label htmlFor="adm-pass" className="mb-1 block text-xs font-bold text-foreground">
+              <label htmlFor="adm-pass" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Password
               </label>
               <input
@@ -554,14 +569,14 @@ export function AdminDashboardClient() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground focus:border-primary focus:outline-none"
+                className="min-h-11 w-full rounded-xl border border-slate-200 bg-[#f8f9fb] px-4 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
             </div>
 
             {authError && (
               <div
                 role="alert"
-                className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs font-semibold text-red-600 dark:text-red-400"
+                className="rounded-xl border border-rose-500/30 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-600 dark:bg-rose-500/10 dark:text-rose-400"
               >
                 {authError}
               </div>
@@ -570,19 +585,19 @@ export function AdminDashboardClient() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-white shadow-md hover:bg-blue-800 disabled:opacity-50"
+              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111315] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:opacity-50 dark:bg-white dark:text-slate-950"
             >
-              <Lock className="h-4 w-4" />
-              <span>{loading ? "Authenticating..." : "Secure Sign In"}</span>
+              <Lock className="size-4" />
+              <span>{loading ? "Signing in..." : "Sign In to Dashboard"}</span>
             </button>
           </form>
 
-          <div className="mt-6 flex items-center justify-between border-t border-border pt-4 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1">
-              <ShieldAlert className="h-3.5 w-3.5 text-emerald-500" />
-              5-Attempt Brute-Force Lockout
+          <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-400 dark:border-slate-800">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-emerald-500" />
+              Sanctum Guard Active
             </span>
-            <Link href="/bn" className="font-semibold text-primary hover:underline">
+            <Link href="/en" className="font-semibold text-slate-700 hover:underline dark:text-slate-300">
               ← Live Website
             </Link>
           </div>
@@ -591,121 +606,345 @@ export function AdminDashboardClient() {
     );
   }
 
-  const navItems: Array<{ id: AdminModule; label: string; icon: any; badge?: number }> = [
-    { id: "overview", label: "Overview & Redis/PG", icon: LayoutDashboard },
-    { id: "leads", label: "Client Leads CRM", icon: Users, badge: data?.metrics.new_leads || 0 },
-    { id: "branding", label: "Brand, Hero & Contact", icon: Settings },
-    { id: "services", label: "14+ Services CRUD", icon: Briefcase, badge: data?.services.length },
-    { id: "projects", label: "Portfolio Projects", icon: FolderKanban, badge: data?.projects.length },
-    { id: "packages", label: "Packages & Workflow", icon: Package, badge: data?.packages.length },
-    { id: "calculator", label: "BOQ Calculator Rates", icon: Calculator },
-    { id: "articles", label: "Engineering Insights", icon: BookOpen, badge: data?.articles.length },
-    { id: "testimonials", label: "Client Reviews (NRB)", icon: MessageSquareQuote, badge: data?.testimonials.length },
-    { id: "faqs", label: "AEO FAQs Schema", icon: HelpCircle, badge: data?.faqs.length },
-    { id: "media", label: "Media Upload Library", icon: ImagePlus, badge: data?.media.length },
-    { id: "tracking", label: "GA4, GTM & Meta CAPI", icon: BarChart3 },
-    { id: "security", label: "Security & Audit Logs", icon: ShieldAlert },
+  const navSections: Array<{
+    heading: string;
+    items: Array<{ id: AdminModule; label: string; icon: any; greenBadge?: number }>;
+  }> = [
+    {
+      heading: "GENERAL",
+      items: [
+        { id: "overview", label: "Dashboard", icon: LayoutDashboard },
+        { id: "projects", label: "Projects", icon: FolderKanban },
+        { id: "services", label: "Services", icon: Briefcase },
+        {
+          id: "leads",
+          label: "Customers / Leads",
+          icon: Users,
+          greenBadge: data?.metrics.new_leads || 0,
+        },
+        {
+          id: "testimonials",
+          label: "Review",
+          icon: MessageSquareQuote,
+          greenBadge: data?.testimonials.length || 0,
+        },
+        { id: "packages", label: "Packages", icon: Package },
+        { id: "calculator", label: "BOQ Pricing", icon: Calculator },
+        { id: "tracking", label: "Integration", icon: BarChart3 },
+      ],
+    },
+    {
+      heading: "CONTENT",
+      items: [
+        { id: "articles", label: "Guides & Blog", icon: BookOpen },
+        { id: "faqs", label: "FAQ Schema", icon: HelpCircle },
+        { id: "media", label: "Media Library", icon: ImagePlus },
+      ],
+    },
+    {
+      heading: "ACCOUNT",
+      items: [
+        { id: "branding", label: "Settings & SEO", icon: Settings },
+        { id: "security", label: "Manage Security", icon: ShieldAlert },
+      ],
+    },
   ];
 
+  const allNavItems = navSections.flatMap((s) => s.items);
+  const currentModuleTitle =
+    allNavItems.find((n) => n.id === activeModule)?.label || "Dashboard";
+
+  const trimmedGlobal = globalQuery.trim().toLowerCase();
+  const quickSearchResults = trimmedGlobal
+    ? [
+        ...allNavItems
+          .filter((n) => n.label.toLowerCase().includes(trimmedGlobal))
+          .map((n) => ({
+            key: `mod-${n.id}`,
+            title: n.label,
+            sub: "Admin Section",
+            onSelect: () => {
+              setActiveModule(n.id);
+              setGlobalQuery("");
+            },
+          })),
+        ...(data?.projects || [])
+          .filter(
+            (p) =>
+              p.title?.en?.toLowerCase().includes(trimmedGlobal) ||
+              p.title?.bn?.toLowerCase().includes(trimmedGlobal)
+          )
+          .slice(0, 4)
+          .map((p) => ({
+            key: `prj-${p.id}`,
+            title: p.title?.en,
+            sub: `Project • ${p.district || "Noakhali"}`,
+            onSelect: () => {
+              setActiveModule("projects");
+              setEditingProjectId(p.id);
+              setPrjForm({
+                title_bn: p.title.bn,
+                title_en: p.title.en,
+                client_bn: p.client?.bn || "",
+                client_en: p.client?.en || "",
+                category: p.category,
+                location_bn: p.location.bn,
+                location_en: p.location.en,
+                district: p.district || "Noakhali",
+                area_sqft: p.areaSqft || "",
+                floors_bn: p.floors?.bn || "",
+                floors_en: p.floors?.en || "",
+                foundation_bn: p.foundation?.bn || "",
+                foundation_en: p.foundation?.en || "",
+                structural_system_bn: p.structuralSystem?.bn || "",
+                structural_system_en: p.structuralSystem?.en || "",
+                status: p.status || "completed",
+                image: p.image,
+                gallery_text: Array.isArray(p.gallery) ? p.gallery.join("\n") : p.image,
+                summary_bn: p.summary.bn,
+                summary_en: p.summary.en,
+                challenge_bn: p.challenge?.bn || "",
+                challenge_en: p.challenge?.en || "",
+                solution_bn: p.solution?.bn || "",
+                solution_en: p.solution?.en || "",
+                is_active: p.is_active ?? true,
+              });
+              setGlobalQuery("");
+            },
+          })),
+        ...(data?.leads || [])
+          .filter(
+            (l) =>
+              l.name.toLowerCase().includes(trimmedGlobal) ||
+              l.phone.toLowerCase().includes(trimmedGlobal)
+          )
+          .slice(0, 3)
+          .map((l) => ({
+            key: `ld-${l.id}`,
+            title: `${l.name} (${l.phone})`,
+            sub: `Lead • ${l.service_requested}`,
+            onSelect: () => {
+              setActiveModule("leads");
+              setLeadSearch(l.name);
+              setGlobalQuery("");
+            },
+          })),
+      ].slice(0, 7)
+    : [];
+
   return (
-    <div className="flex min-h-screen flex-col bg-background lg:flex-row">
-      {/* SIDEBAR */}
-      <aside className="w-full shrink-0 border-b border-border bg-card lg:w-72 lg:border-r lg:border-b-0">
-        <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <BrandLogoSvg className="h-9 w-9" />
-            <div>
-              <p className="text-sm font-extrabold text-foreground leading-tight">Home Art CMS</p>
-              <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                PGSQL 18 + Redis Active
-              </p>
+    <div className="flex min-h-dvh bg-[#f8f9fb] text-slate-900 dark:bg-[#0b0f17] dark:text-slate-100">
+      {/* MOBILE SIDEBAR SCRIM */}
+      {sidebarOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden"
+        />
+      )}
+
+      {/* OBSIDIAN DARK LEFT SIDEBAR (Matches Reference Screenshot) */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col bg-[#111315] px-4 py-5 text-slate-300 transition-transform duration-200 lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Top Brand Row */}
+        <div className="mb-7 flex items-center justify-between px-2">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveModule("overview");
+              setSidebarOpen(false);
+            }}
+            className="flex cursor-pointer items-center gap-2.5 text-left"
+          >
+            <div className="flex size-8 items-center justify-center rounded-xl bg-emerald-500/15 p-1.5">
+              <BrandLogoSvg className="size-6" />
             </div>
-          </div>
-          <ThemeToggle />
+            <span className="text-[17px] font-bold tracking-tight text-white">
+              HomeArt
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Close sidebar"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white lg:hidden"
+          >
+            <X className="size-5" />
+          </button>
+          <span className="hidden text-slate-500 lg:inline-flex">
+            <Menu className="size-4" />
+          </span>
         </div>
 
-        <nav className="flex gap-1 overflow-x-auto p-3 lg:flex-col">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeModule === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveModule(item.id)}
-                className={`flex shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all sm:text-sm ${
-                  active
-                    ? "bg-primary text-white shadow-xs"
-                    : "text-foreground/80 hover:bg-muted hover:text-foreground"
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{item.label}</span>
-                </span>
-                {item.badge !== undefined && item.badge > 0 && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                      active ? "bg-white/20 text-white" : "bg-primary/10 text-primary"
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        {/* Grouped Navigation Sections */}
+        <nav className="flex-1 space-y-6 overflow-y-auto pr-1 no-scrollbar">
+          {navSections.map((sec) => (
+            <div key={sec.heading}>
+              <p className="mb-2 px-3 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
+                {sec.heading}
+              </p>
+              <div className="space-y-1">
+                {sec.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeModule === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveModule(item.id);
+                        setSidebarOpen(false);
+                      }}
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors ${
+                        active
+                          ? "bg-[#22252a] font-semibold text-white shadow-2xs"
+                          : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                      }`}
+                    >
+                      <span className="flex items-center gap-3">
+                        <Icon
+                          className={`size-4 shrink-0 ${
+                            active ? "text-white" : "text-slate-400"
+                          }`}
+                        />
+                        <span>{item.label}</span>
+                      </span>
+
+                      {item.greenBadge !== undefined && item.greenBadge > 0 && (
+                        <span className="rounded-md bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-400 tabular-nums">
+                          {String(item.greenBadge).padStart(2, "0")}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
+
+        {/* Bottom Pinned Logout */}
+        <div className="mt-4 border-t border-white/10 pt-4">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-400"
+          >
+            <LogOut className="size-4" />
+            <span>Logout</span>
+          </button>
+        </div>
       </aside>
 
-      {/* MAIN PANEL */}
-      <div className="flex flex-1 flex-col">
-        {/* Top Header */}
-        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card/95 px-6 py-3.5 backdrop-blur-md">
-          <div>
-            <h1 className="text-base font-extrabold text-foreground sm:text-lg">
-              {navItems.find((n) => n.id === activeModule)?.label}
-            </h1>
-            <p className="text-xs text-muted-foreground">
-              Signed in as <strong>{data?.admin_user?.name || "Engr. Rezaul Hoque"}</strong> • Every change updates live public pages via Redis invalidation
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
+      {/* MAIN WORKSPACE */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Clean White Top Header Bar (Search + Utility Icons + Avatar) */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 sm:px-7">
+          <div className="flex flex-1 items-center gap-3">
             <button
               type="button"
-              onClick={handleFlushCache}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 lg:hidden"
             >
-              <Zap className="h-3.5 w-3.5" />
-              <span>Flush Redis Cache</span>
+              <Menu className="size-4.5" />
             </button>
 
+            {/* Pill Search Input */}
+            <div className="relative w-full max-w-xs sm:max-w-sm">
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={globalQuery}
+                onChange={(e) => setGlobalQuery(e.target.value)}
+                placeholder="Search projects, leads, settings..."
+                className="h-10 w-full rounded-xl bg-[#f4f5f7] pr-3.5 pl-10 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-slate-900/10 focus:outline-none dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
+              />
+
+              {quickSearchResults.length > 0 && (
+                <div className="absolute top-11 right-0 left-0 z-50 overflow-hidden rounded-2xl border border-slate-200 bg-white py-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                  {quickSearchResults.map((res) => (
+                    <button
+                      key={res.key}
+                      type="button"
+                      onClick={res.onSelect}
+                      className="flex w-full cursor-pointer flex-col px-3.5 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
+                    >
+                      <span className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                        {res.title}
+                      </span>
+                      <span className="text-[10px] text-slate-400">{res.sub}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right Utility Action Icons & Avatar */}
+          <div className="flex shrink-0 items-center gap-2">
             <Link
-              href="/bn"
+              href="/en"
               target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold text-foreground hover:border-primary"
+              title="Open Live Website"
+              aria-label="Open Live Website"
+              className="inline-flex size-9 items-center justify-center rounded-full border border-slate-200/80 bg-[#f8f9fb] text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
             >
-              <span>Live Site (বাংলা)</span>
-              <ExternalLink className="h-3.5 w-3.5" />
+              <Globe className="size-4" />
             </Link>
 
             <button
               type="button"
-              onClick={() => token && loadDashboard(token)}
-              aria-label="Refresh data"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-foreground hover:border-primary"
+              onClick={handleFlushCache}
+              title="Flush Redis Cache"
+              aria-label="Flush Redis Cache"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-slate-200/80 bg-[#f8f9fb] text-slate-600 transition-colors hover:bg-amber-50 hover:text-amber-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
             >
-              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+              <Zap className="size-4" />
             </button>
 
             <button
               type="button"
-              onClick={handleLogout}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-red-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-red-700"
+              onClick={() => token && loadDashboard(token)}
+              title="Refresh Data"
+              aria-label="Refresh Data"
+              className="hidden size-9 cursor-pointer items-center justify-center rounded-full border border-slate-200/80 bg-[#f8f9fb] text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 sm:inline-flex"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>Logout</span>
+              <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
+            </button>
+
+            <ThemeToggle />
+
+            <button
+              type="button"
+              onClick={() => setActiveModule("leads")}
+              title="Client Inquiries"
+              aria-label="Client Inquiries"
+              className="relative inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-slate-200/80 bg-[#f8f9fb] text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            >
+              <Bell className="size-4" />
+              {(data?.metrics.new_leads || 0) > 0 && (
+                <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveModule("security")}
+              title={data?.admin_user?.name || "Engr. Rezaul Hoque"}
+              className="relative ml-1 size-9 shrink-0 cursor-pointer overflow-hidden rounded-full border-2 border-slate-200 bg-slate-100 dark:border-slate-700"
+            >
+              <Image
+                src={generalForm.founder.image || "/images/brand/founder-rezaul.jpg"}
+                alt="Admin Avatar"
+                fill
+                sizes="36px"
+                className="object-cover"
+              />
             </button>
           </div>
         </header>
@@ -713,147 +952,77 @@ export function AdminDashboardClient() {
         {toast && (
           <div
             role="status"
-            className={`mx-6 mt-4 flex items-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold ${
+            className={`mx-4 mt-4 flex items-center gap-2 rounded-2xl border px-4 py-3 text-xs font-bold sm:mx-7 sm:text-sm ${
               toast.type === "ok"
-                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                : "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400"
+                ? "border-emerald-500/30 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
+                : "border-rose-500/30 bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400"
             }`}
           >
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <CheckCircle2 className="size-4 shrink-0" />
             <span>{toast.text}</span>
           </div>
         )}
 
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 sm:p-7">
+          {activeModule !== "overview" && (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+                  {currentModuleTitle}
+                </h1>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Live PostgreSQL 18 + Redis CMS • Changes reflect immediately on public pages
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveModule("overview")}
+                className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+              >
+                ← Back to Dashboard
+              </button>
+            </div>
+          )}
+
           {/* =========================================================
-              1. OVERVIEW & INFRASTRUCTURE (PostgreSQL 18 + Redis)
+              1. OVERVIEW DASHBOARD (Subcom Reference Style)
              ========================================================= */}
           {activeModule === "overview" && data && (
-            <div className="space-y-6">
-              {/* System Infrastructure Cards */}
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-2xl border border-border bg-card p-5">
-                  <div className="flex items-center justify-between text-xs font-bold text-muted-foreground">
-                    <span>PostgreSQL Engine</span>
-                    <Database className="h-4 w-4 text-primary" />
-                  </div>
-                  <p className="mt-2 text-xl font-extrabold uppercase text-foreground">
-                    {data.system.db_connection}
-                  </p>
-                  <p className="mt-1 line-clamp-1 text-[11px] text-emerald-600 dark:text-emerald-400">
-                    {data.system.db_version}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-border bg-card p-5">
-                  <div className="flex items-center justify-between text-xs font-bold text-muted-foreground">
-                    <span>Redis Cache Store</span>
-                    <Server className="h-4 w-4 text-amber-500" />
-                  </div>
-                  <p className="mt-2 text-xl font-extrabold uppercase text-foreground">
-                    {data.system.cache_store} • {data.system.redis_connected ? "ONLINE" : "FALLBACK"}
-                  </p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
-                    Memory: {data.system.redis_memory || "Active"} • Gen #{data.system.cache_generation}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-border bg-card p-5">
-                  <div className="flex items-center justify-between text-xs font-bold text-muted-foreground">
-                    <span>Client Inquiries</span>
-                    <Users className="h-4 w-4 text-emerald-500" />
-                  </div>
-                  <p className="mt-2 text-3xl font-extrabold text-foreground">
-                    {data.metrics.total_leads}
-                  </p>
-                  <p className="mt-1 text-xs font-semibold text-accent">
-                    {data.metrics.new_leads} new awaiting call
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-border bg-card p-5">
-                  <div className="flex items-center justify-between text-xs font-bold text-muted-foreground">
-                    <span>Pixel & CAPI Events</span>
-                    <Activity className="h-4 w-4 text-primary" />
-                  </div>
-                  <p className="mt-2 text-3xl font-extrabold text-foreground">
-                    {data.metrics.total_events}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    GTM: {data.tracking.gtmId || "—"}
-                  </p>
-                </div>
-              </div>
-
-              {/* Dynamic Content Counts */}
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-                {[
-                  { label: "Services", count: data.metrics.total_services, mod: "services" as AdminModule },
-                  { label: "Projects", count: data.metrics.total_projects, mod: "projects" as AdminModule },
-                  { label: "Packages", count: data.metrics.total_packages, mod: "packages" as AdminModule },
-                  { label: "Blog Guides", count: data.metrics.total_articles, mod: "articles" as AdminModule },
-                  { label: "Testimonials", count: data.metrics.total_testimonials, mod: "testimonials" as AdminModule },
-                  { label: "AEO FAQs", count: data.metrics.total_faqs, mod: "faqs" as AdminModule },
-                ].map((c) => (
-                  <button
-                    key={c.label}
-                    type="button"
-                    onClick={() => setActiveModule(c.mod)}
-                    className="cursor-pointer rounded-2xl border border-border bg-card p-4 text-left transition-all hover:border-primary"
-                  >
-                    <p className="text-2xl font-extrabold text-primary">{c.count}</p>
-                    <p className="mt-0.5 text-xs font-bold text-muted-foreground">{c.label} →</p>
-                  </button>
-                ))}
-              </div>
-
-              {/* Analytics Event Breakdown & Recent Audit Logs */}
-              <div className="grid gap-6 lg:grid-cols-2">
-                <div className="rounded-3xl border border-border bg-card p-6">
-                  <h2 className="mb-4 text-base font-extrabold text-foreground">
-                    Tracked Marketing Events (GA4 / Pixel / CAPI)
-                  </h2>
-                  <div className="space-y-2.5">
-                    {Object.entries(data.metrics.event_breakdown || {}).length === 0 && (
-                      <p className="text-xs text-muted-foreground">No events recorded yet.</p>
-                    )}
-                    {Object.entries(data.metrics.event_breakdown || {}).map(([evt, cnt]) => (
-                      <div
-                        key={evt}
-                        className="flex items-center justify-between rounded-xl bg-muted/60 px-4 py-2.5 text-sm"
-                      >
-                        <span className="font-bold text-foreground">{evt}</span>
-                        <span className="rounded-full bg-primary/10 px-3 py-0.5 text-xs font-extrabold text-primary">
-                          {cnt}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="rounded-3xl border border-border bg-card p-6">
-                  <h2 className="mb-4 text-base font-extrabold text-foreground">
-                    Recent Security & CMS Audit Trail
-                  </h2>
-                  <div className="space-y-2 max-h-64 overflow-y-auto">
-                    {data.audit_logs.slice(0, 8).map((log) => (
-                      <div
-                        key={log.id}
-                        className="flex items-center justify-between rounded-xl border border-border/70 bg-background px-3.5 py-2 text-xs"
-                      >
-                        <div>
-                          <span className="font-mono font-bold text-primary">{log.action}</span>
-                          {log.entity_type && (
-                            <span className="ml-2 text-muted-foreground">({log.entity_type})</span>
-                          )}
-                        </div>
-                        <span className="text-[11px] text-muted-foreground">{log.ip_address}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AdminOverviewWidgets
+              data={data}
+              onNavigate={(mod: AdminModule) => setActiveModule(mod)}
+              onEditProject={(p: any) => {
+                setActiveModule("projects");
+                setEditingProjectId(p.id);
+                setPrjForm({
+                  title_bn: p.title.bn,
+                  title_en: p.title.en,
+                  client_bn: p.client?.bn || "",
+                  client_en: p.client?.en || "",
+                  category: p.category,
+                  location_bn: p.location.bn,
+                  location_en: p.location.en,
+                  district: p.district || "Noakhali",
+                  area_sqft: p.areaSqft || "",
+                  floors_bn: p.floors?.bn || "",
+                  floors_en: p.floors?.en || "",
+                  foundation_bn: p.foundation?.bn || "",
+                  foundation_en: p.foundation?.en || "",
+                  structural_system_bn: p.structuralSystem?.bn || "",
+                  structural_system_en: p.structuralSystem?.en || "",
+                  status: p.status || "completed",
+                  image: p.image,
+                  gallery_text: Array.isArray(p.gallery) ? p.gallery.join("\n") : p.image,
+                  summary_bn: p.summary.bn,
+                  summary_en: p.summary.en,
+                  challenge_bn: p.challenge?.bn || "",
+                  challenge_en: p.challenge?.en || "",
+                  solution_bn: p.solution?.bn || "",
+                  solution_en: p.solution?.en || "",
+                  is_active: p.is_active ?? true,
+                });
+              }}
+            />
           )}
 
           {/* =========================================================

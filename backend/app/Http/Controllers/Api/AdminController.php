@@ -215,6 +215,47 @@ class AdminController extends Controller
             ->groupBy('status')
             ->pluck('count', 'status');
 
+        // Build 7-day & 30-day daily analytics series (DB-agnostic for PostgreSQL 18 & SQLite tests)
+        $leadDates = Lead::query()
+            ->where('created_at', '>=', now()->subDays(29)->startOfDay())
+            ->pluck('created_at')
+            ->countBy(fn ($dt) => \Illuminate\Support\Carbon::parse($dt)->format('Y-m-d'));
+
+        $eventDates = TrackingEvent::query()
+            ->where('created_at', '>=', now()->subDays(29)->startOfDay())
+            ->pluck('created_at')
+            ->countBy(fn ($dt) => \Illuminate\Support\Carbon::parse($dt)->format('Y-m-d'));
+
+        $chart7d = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $day = now()->subDays($i);
+            $key = $day->format('Y-m-d');
+            $chart7d[] = [
+                'date' => $key,
+                'label' => $day->format('M d'),
+                'leads' => (int) ($leadDates[$key] ?? 0),
+                'events' => (int) ($eventDates[$key] ?? 0),
+            ];
+        }
+
+        $chart30d = [];
+        for ($i = 29; $i >= 0; $i -= 4) {
+            $day = now()->subDays($i);
+            $windowLeads = 0;
+            $windowEvents = 0;
+            for ($w = 0; $w < 4 && ($i - $w) >= 0; $w++) {
+                $k = now()->subDays($i - $w)->format('Y-m-d');
+                $windowLeads += (int) ($leadDates[$k] ?? 0);
+                $windowEvents += (int) ($eventDates[$k] ?? 0);
+            }
+            $chart30d[] = [
+                'date' => $day->format('Y-m-d'),
+                'label' => $day->format('M d'),
+                'leads' => $windowLeads,
+                'events' => $windowEvents,
+            ];
+        }
+
         $user = $request->user();
         $activeSessions = $user ? $user->tokens()->count() : 1;
 
@@ -242,6 +283,8 @@ class AdminController extends Controller
                 'total_media' => MediaAsset::query()->count(),
                 'total_events' => TrackingEvent::query()->count(),
                 'event_breakdown' => $eventBreakdown,
+                'chart_7d' => $chart7d,
+                'chart_30d' => $chart30d,
             ],
             'settings' => $settingsMap['general'] ?? [],
             'ui_content' => $settingsMap['ui_content'] ?? [],
