@@ -100,9 +100,9 @@ export function InteractiveGallery({ images, title, badgeText }: InteractiveGall
         )}
       </div>
 
-      {/* Clickable Thumbnail Strip */}
+      {/* Clickable Thumbnail Strip (Swipeable on Mobile, Grid on Desktop) */}
       {validImages.length > 1 && (
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+        <div className="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar sm:grid sm:grid-cols-6 sm:gap-3">
           {validImages.map((img, i) => {
             const isActive = i === safeIndex;
             return (
@@ -111,9 +111,9 @@ export function InteractiveGallery({ images, title, badgeText }: InteractiveGall
                 type="button"
                 onClick={() => setActiveIndex(i)}
                 aria-label={`View photo ${i + 1}`}
-                className={`relative aspect-4/3 cursor-pointer overflow-hidden rounded-2xl border-2 bg-muted transition-all ${
+                className={`relative aspect-4/3 w-22 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 bg-muted transition-all sm:w-auto sm:rounded-2xl ${
                   isActive
-                    ? "border-accent ring-2 ring-accent/30 scale-[1.02]"
+                    ? "border-primary ring-2 ring-primary/25"
                     : "border-border opacity-80 hover:opacity-100 hover:border-primary/60"
                 }`}
               >
@@ -121,7 +121,7 @@ export function InteractiveGallery({ images, title, badgeText }: InteractiveGall
                   src={img}
                   alt={`${title} thumbnail ${i + 1}`}
                   fill
-                  sizes="140px"
+                  sizes="120px"
                   className="object-cover"
                 />
               </button>
@@ -175,7 +175,7 @@ export function InteractiveGallery({ images, title, badgeText }: InteractiveGall
           )}
 
           <div
-            className="relative h-[82vh] w-full max-w-5xl overflow-hidden rounded-2xl"
+            className="relative h-[78dvh] w-full max-w-5xl overflow-hidden rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <Image

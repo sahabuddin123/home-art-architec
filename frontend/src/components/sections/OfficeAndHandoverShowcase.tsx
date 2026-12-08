@@ -184,28 +184,28 @@ export function OfficeAndHandoverShowcase({
           </p>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {officeItems.map((item, idx) => (
             <button
               key={item.src}
               type="button"
               onClick={() => setLightboxIdx(idx)}
-              className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-card text-left transition-colors duration-150 hover:border-primary/40"
+              className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-card text-left transition-all duration-150 hover:border-primary/40 active:scale-[0.99]"
             >
               <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
                 <Image
                   src={item.src}
                   alt={item.caption[locale]}
                   fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+                  sizes="(max-width: 768px) 50vw, 25vw"
                   className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                 />
-                <div className="absolute top-2.5 right-2.5 flex size-7 items-center justify-center rounded-lg bg-slate-950/70 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                <div className="absolute top-2 right-2 flex size-7 items-center justify-center rounded-lg bg-slate-950/70 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                   <Expand className="size-3.5" />
                 </div>
               </div>
-              <div className="p-3.5">
-                <p className="line-clamp-2 text-pretty text-xs font-medium leading-relaxed text-foreground sm:text-[13px]">
+              <div className="p-2.5 sm:p-3.5">
+                <p className="line-clamp-2 text-pretty text-[11.5px] font-medium leading-snug text-foreground sm:text-[13px] sm:leading-relaxed">
                   {item.caption[locale]}
                 </p>
               </div>
@@ -246,7 +246,7 @@ export function OfficeAndHandoverShowcase({
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
           {visibleHandovers.map((item, idx) => {
             const globalIndex = officeItems.length + idx;
             return (

@@ -16,8 +16,8 @@ export function Footer({
   const t = UI_DICTIONARY[locale];
 
   return (
-    <footer className="border-t border-border bg-slate-950 text-slate-300">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+    <footer className="border-t border-border bg-slate-950 pb-20 text-slate-300 sm:pb-0">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand Column */}
           <div className="space-y-4">

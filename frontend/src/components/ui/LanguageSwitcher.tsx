@@ -30,9 +30,9 @@ export function LanguageSwitcher({ currentLocale }: { currentLocale: Locale }) {
       type="button"
       onClick={handleSwitch}
       aria-label={currentLocale === "bn" ? "Switch language to English" : "ভাষা বাংলায় পরিবর্তন করুন"}
-      className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-semibold tracking-wide text-foreground shadow-xs transition-all duration-200 hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-xl border border-border bg-card px-2.5 text-xs font-semibold text-foreground shadow-2xs transition-all duration-150 hover:border-primary hover:text-primary active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-10 sm:gap-1.5 sm:px-3"
     >
-      <Languages className="h-4 w-4 text-accent" />
+      <Languages className="size-3.5 text-primary sm:size-4" />
       <span>{currentLocale === "bn" ? "EN" : "বাংলা"}</span>
     </button>
   );

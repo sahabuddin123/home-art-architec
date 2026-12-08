@@ -143,33 +143,33 @@ export function CostEstimator({
   );
 
   return (
-    <div className="grid gap-8 rounded-3xl border border-border bg-card p-6 shadow-md sm:p-8 lg:grid-cols-12">
+    <div className="grid gap-6 rounded-2xl border border-border bg-card p-4 shadow-xs sm:gap-8 sm:rounded-3xl sm:p-8 lg:grid-cols-12">
       {/* Controls */}
-      <div className="space-y-6 lg:col-span-7">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="space-y-5 sm:space-y-6 lg:col-span-7">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Calculator className="h-5 w-5" aria-hidden="true" />
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Calculator className="size-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-foreground">
+              <h3 className="text-base font-bold text-foreground sm:text-lg">
                 {locale === "bn" ? "প্রজেক্ট প্যারামিটার ও জমির মাপ" : "Plot Size & Building Parameters"}
               </h3>
               <p className="text-xs text-muted-foreground">
                 {locale === "bn"
-                  ? "শতক, কাঠা অথবা সরাসরি বর্গফুটে আপনার জমির হিসাব করুন"
-                  : "Calculate directly in Sq.Ft, Decimal (Shatak), or Katha"}
+                  ? "শতক, কাঠা অথবা সরাসরি বর্গফুটে হিসাব করুন"
+                  : "Calculate in Sq.Ft, Decimal (Shatak), or Katha"}
               </p>
             </div>
           </div>
 
-          {/* Land Unit Converter Switch */}
-          <div className="inline-flex rounded-xl border border-border bg-background p-1 text-xs font-semibold">
+          {/* Native Segmented Control on Mobile / Pill Switch on Desktop */}
+          <div className="grid w-full grid-cols-3 rounded-xl border border-border bg-background p-1 text-xs font-semibold sm:inline-flex sm:w-auto">
             {(
               [
                 { k: "sqft", bn: "বর্গফুট", en: "Sq.Ft" },
-                { k: "decimal", bn: "শতক (Decimal)", en: "Decimal" },
-                { k: "katha", bn: "কাঠা (Katha)", en: "Katha" },
+                { k: "decimal", bn: "শতক", en: "Decimal" },
+                { k: "katha", bn: "কাঠা", en: "Katha" },
               ] as const
             ).map((u) => (
               <button
@@ -179,7 +179,7 @@ export function CostEstimator({
                   setInputMode(u.k);
                   if (u.k !== "sqft") handleLandUnitChange(landUnits, u.k);
                 }}
-                className={`cursor-pointer rounded-lg px-2.5 py-1.5 transition-colors ${
+                className={`min-h-9 cursor-pointer rounded-lg px-2.5 py-1.5 text-center transition-colors active:scale-[0.98] ${
                   inputMode === u.k ? "bg-primary text-white" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -251,9 +251,9 @@ export function CostEstimator({
                     { sendServerCapi: false, locale }
                   );
                 }}
-                className={`cursor-pointer rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition-all ${
+                className={`min-h-11 cursor-pointer rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition-all active:scale-[0.98] ${
                   buildingType === typeKey
-                    ? "border-primary bg-primary text-white shadow-sm"
+                    ? "border-primary bg-primary text-white shadow-2xs"
                     : "border-border bg-background text-foreground hover:border-primary/50"
                 }`}
               >
@@ -282,7 +282,7 @@ export function CostEstimator({
               step={50}
               value={areaPerFloor}
               onChange={(e) => setAreaPerFloor(Number(e.target.value))}
-              className="w-full cursor-pointer accent-primary"
+              className="h-7 w-full cursor-pointer accent-primary"
             />
             <div className="mt-1 flex justify-between text-[11px] text-muted-foreground">
               <span>600 sq.ft</span>
@@ -308,7 +308,7 @@ export function CostEstimator({
               step={1}
               value={floors}
               onChange={(e) => setFloors(Number(e.target.value))}
-              className="w-full cursor-pointer accent-accent"
+              className="h-7 w-full cursor-pointer accent-accent"
             />
             <div className="mt-1 flex justify-between text-[11px] text-muted-foreground">
               <span>1</span>
@@ -437,8 +437,8 @@ export function CostEstimator({
                   {locale === "bn" ? "পাথর/খোয়া (CFT)" : "Stone Chips (CFT)"}
                 </p>
               </div>
-              <div className="col-span-1 rounded-xl border border-slate-800 bg-slate-900/90 p-3 text-center sm:col-span-2">
-                <p className="text-base font-bold text-cyan-300">{calculation.sandCft}</p>
+              <div className="col-span-2 rounded-xl border border-slate-800 bg-slate-900/90 p-3 text-center">
+                <p className="text-base font-bold text-cyan-300 tabular-nums">{calculation.sandCft}</p>
                 <p className="mt-0.5 text-[11px] text-slate-400">
                   {locale === "bn" ? "সিলেট ও লোকাল বালি (CFT)" : "Sylhet & Local Sand (CFT)"}
                 </p>

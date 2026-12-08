@@ -134,9 +134,9 @@ export function LeadConsultationForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-5 rounded-3xl border border-border bg-card p-6 shadow-md sm:p-8"
+      className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xs sm:space-y-5 sm:rounded-3xl sm:p-8"
     >
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
         <div>
           <label htmlFor="lead-name" className="mb-1.5 block text-sm font-semibold text-foreground">
             {t.name}
@@ -145,11 +145,12 @@ export function LeadConsultationForm({
             id="lead-name"
             type="text"
             required
+            autoComplete="name"
             maxLength={120}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t.namePlaceholder}
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            className="min-h-12 w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:text-sm"
           />
         </div>
 
@@ -160,18 +161,20 @@ export function LeadConsultationForm({
           <input
             id="lead-phone"
             type="tel"
+            inputMode="tel"
+            autoComplete="tel"
             required
             maxLength={25}
             pattern="^[0-9+\-\s()]{7,25}$"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder={t.phonePlaceholder}
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            className="min-h-12 w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground tabular-nums placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:text-sm"
           />
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
         <div>
           <label htmlFor="lead-location" className="mb-1.5 block text-sm font-semibold text-foreground">
             {t.location}
@@ -180,11 +183,12 @@ export function LeadConsultationForm({
             id="lead-location"
             type="text"
             required
+            autoComplete="address-level2"
             maxLength={180}
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             placeholder={t.locationPlaceholder}
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            className="min-h-12 w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:text-sm"
           />
         </div>
 
@@ -197,7 +201,7 @@ export function LeadConsultationForm({
             required
             value={serviceRequested}
             onChange={(e) => setServiceRequested(e.target.value)}
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground focus:border-primary focus:outline-none"
+            className="min-h-12 w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground focus:border-primary focus:outline-none sm:text-sm"
           >
             {services.map((srv) => (
               <option key={srv.slug} value={srv.title[locale]}>
@@ -208,7 +212,7 @@ export function LeadConsultationForm({
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3 sm:gap-5">
         <div>
           <label htmlFor="lead-land" className="mb-1.5 block text-sm font-semibold text-foreground">
             {t.landSize}
@@ -220,7 +224,7 @@ export function LeadConsultationForm({
             value={landSize}
             onChange={(e) => setLandSize(e.target.value)}
             placeholder={t.landSizePlaceholder}
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            className="min-h-12 w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:text-sm"
           />
         </div>
 
@@ -235,7 +239,7 @@ export function LeadConsultationForm({
             value={floors}
             onChange={(e) => setFloors(e.target.value)}
             placeholder={t.floorsPlaceholder}
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            className="min-h-12 w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:text-sm"
           />
         </div>
 
@@ -246,11 +250,13 @@ export function LeadConsultationForm({
           <input
             id="lead-email"
             type="email"
+            inputMode="email"
+            autoComplete="email"
             maxLength={150}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t.emailPlaceholder}
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            className="min-h-12 w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:text-sm"
           />
         </div>
       </div>
@@ -263,10 +269,11 @@ export function LeadConsultationForm({
           id="lead-message"
           rows={3}
           maxLength={2000}
+          enterKeyHint="send"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder={t.messagePlaceholder}
-          className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+          className="w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:text-sm"
         />
       </div>
 
@@ -292,7 +299,7 @@ export function LeadConsultationForm({
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-6 py-4 text-sm font-bold text-white shadow-md transition-all duration-200 hover:bg-orange-700 disabled:opacity-60"
+        className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-bold text-white shadow-xs transition-all duration-150 hover:bg-orange-700 active:scale-[0.98] disabled:opacity-60"
       >
         {submitting ? (
           <>

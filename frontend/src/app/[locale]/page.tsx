@@ -132,12 +132,12 @@ export default async function HomePage({
       )}
 
       {/* HERO SECTION — Clean Editorial Architectural Balance */}
-      <section className="relative overflow-hidden border-b border-border bg-blueprint py-14 sm:py-20 lg:py-24">
+      <section className="relative overflow-hidden border-b border-border bg-blueprint py-9 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
             {/* Hero Typography */}
-            <div className="space-y-6 lg:col-span-6">
-              <h1 className="text-balance text-3xl font-extrabold leading-[1.18] text-foreground sm:text-4xl lg:text-[2.95rem]">
+            <div className="space-y-5 sm:space-y-6 lg:col-span-6">
+              <h1 className="text-balance text-[1.75rem] font-extrabold leading-[1.2] text-foreground sm:text-4xl lg:text-[2.95rem] lg:leading-[1.16]">
                 {uiContent.heroTitleLine1[locale] || t.hero.titleLine1}{" "}
                 <span className="text-primary">
                   {uiContent.heroTitleHighlight[locale] || t.hero.titleHighlight}
@@ -146,39 +146,39 @@ export default async function HomePage({
 
               <p
                 data-aeo-summary="true"
-                className="max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-[17px]"
+                className="max-w-xl text-pretty text-[15px] leading-relaxed text-muted-foreground sm:text-[17px]"
               >
                 {heroSubtitleText}
               </p>
 
               {/* Understated Architectural Credential Line */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs font-medium text-muted-foreground sm:text-[13px]">
+              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs font-medium text-muted-foreground sm:text-[13px]">
                 <span className="inline-flex items-center gap-1.5 text-foreground">
-                  <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
+                  <ShieldCheck className="size-4 shrink-0 text-primary" aria-hidden="true" />
                   {locale === "bn"
                     ? `ইঞ্জিঃ রেজাউল হক (IDEB #${settings.founder.idebNo})`
                     : `Engr. Rezaul Hoque (IDEB #${settings.founder.idebNo})`}
                 </span>
                 <span className="hidden text-border sm:inline">•</span>
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="size-4 text-primary" aria-hidden="true" />
+                  <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />
                   {locale === "bn" ? "চৌমুহনী, নোয়াখালী" : "Chowmuhani, Noakhali"}
                 </span>
               </div>
 
-              {/* Focused Dual CTA Hierarchy */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              {/* Mobile Full-Width Grid / Desktop Focused Dual CTA Hierarchy */}
+              <div className="grid grid-cols-1 gap-2.5 pt-1 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3 sm:pt-2">
                 <Link
                   href={`/${locale}/contact`}
-                  className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-orange-700"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:bg-orange-700 active:scale-[0.98] sm:px-6"
                 >
                   <span>{t.hero.primaryBtn}</span>
-                  <ArrowRight className="size-4" aria-hidden="true" />
+                  <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
                 </Link>
 
                 <Link
                   href={`/${locale}/projects`}
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-3.5 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-primary hover:text-primary"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-all duration-150 hover:border-primary hover:text-primary active:scale-[0.98] sm:px-6"
                 >
                   <span>{t.hero.secondaryBtn}</span>
                 </Link>
@@ -187,8 +187,8 @@ export default async function HomePage({
 
             {/* Unobstructed Clean Architectural Render Frame */}
             <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-3xl border border-border bg-card p-2 shadow-lg">
-                <div className="relative aspect-4/3 w-full overflow-hidden rounded-2xl bg-muted">
+              <div className="overflow-hidden rounded-2xl border border-border bg-card p-1.5 shadow-md sm:rounded-3xl sm:p-2 sm:shadow-lg">
+                <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl bg-muted sm:rounded-2xl">
                   <Image
                     src={uiContent.heroImage || "/images/projects/proj-duplex-1.jpg"}
                     alt="Home Art Architects Residential Building Design"
@@ -202,17 +202,19 @@ export default async function HomePage({
             </div>
           </div>
 
-          {/* Key Firm Metrics (Tabular Nums) */}
-          <div className="mt-14 grid grid-cols-2 gap-6 rounded-2xl border border-border bg-card p-6 sm:grid-cols-4 sm:p-8">
+          {/* Key Firm Metrics (Precision 2x2 Scorecard on Mobile, 4-Column on Desktop) */}
+          <div className="mt-9 grid grid-cols-2 overflow-hidden rounded-2xl border border-border bg-card sm:mt-14 sm:grid-cols-4">
             {settings.stats.map((st, i) => (
               <div
                 key={i}
-                className="flex flex-col items-start justify-center border-border sm:items-center sm:border-r sm:text-center sm:last:border-r-0"
+                className={`flex flex-col items-center justify-center p-4 text-center sm:p-7 ${
+                  i % 2 === 0 ? "border-r border-border" : "sm:border-r sm:border-border"
+                } ${i < 2 ? "border-b border-border sm:border-b-0" : ""} sm:last:border-r-0`}
               >
-                <span className="text-2xl font-extrabold text-foreground tabular-nums sm:text-3xl">
+                <span className="text-xl font-extrabold text-foreground tabular-nums sm:text-3xl">
                   {st.value}
                 </span>
-                <span className="mt-1 text-xs font-medium text-muted-foreground sm:text-[13px]">
+                <span className="mt-1 text-pretty text-[11.5px] font-medium leading-tight text-muted-foreground sm:text-[13px]">
                   {st.label[locale]}
                 </span>
               </div>
@@ -221,15 +223,15 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* CORE ARCHITECTURAL & ENGINEERING SERVICES (8 Curated Cards) */}
-      <section id="services" className="py-20 sm:py-24">
+      {/* CORE ARCHITECTURAL & ENGINEERING SERVICES (Compact Media-Card on Mobile, 4-Col Grid on Desktop) */}
+      <section id="services" className="py-14 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-12 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold text-primary">
                 {t.sections.servicesKicker}
               </p>
-              <h2 className="mt-2 text-balance text-2xl font-bold text-foreground sm:text-3xl">
+              <h2 className="mt-1.5 text-balance text-2xl font-bold text-foreground sm:mt-2 sm:text-3xl">
                 {t.sections.servicesTitle}
               </h2>
               <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -238,49 +240,55 @@ export default async function HomePage({
             </div>
             <Link
               href={`/${locale}/services`}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-all hover:border-primary hover:text-primary active:scale-[0.98]"
             >
               <span>{t.sections.viewAllServices}</span>
               <ArrowRight className="size-4" />
             </Link>
           </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
             {featuredServices.map((srv) => (
               <Link
                 key={srv.slug}
                 href={`/${locale}/services/${srv.slug}`}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-150 hover:border-primary/40"
+                className="group flex flex-row items-stretch overflow-hidden rounded-2xl border border-border bg-card transition-all duration-150 hover:border-primary/40 active:scale-[0.99] sm:flex-col sm:justify-between"
               >
-                <div>
-                  {srv.image && (
-                    <div className="relative aspect-16/10 w-full overflow-hidden bg-muted">
-                      <Image
-                        src={srv.image}
-                        alt={srv.title[locale]}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                        className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                      />
-                    </div>
-                  )}
+                {srv.image && (
+                  <div className="relative w-28 shrink-0 overflow-hidden bg-muted sm:aspect-16/10 sm:w-full">
+                    <Image
+                      src={srv.image}
+                      alt={srv.title[locale]}
+                      fill
+                      sizes="(max-width: 640px) 120px, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                    />
+                  </div>
+                )}
 
-                  <div className="p-5">
-                    <div className="mb-3 inline-flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-5">
+                  <div>
+                    <div className="mb-2 hidden size-9 items-center justify-center rounded-lg bg-primary/10 text-primary sm:mb-3 sm:inline-flex">
                       <ServiceIcon name={srv.icon} className="size-4" />
                     </div>
-                    <h3 className="text-balance text-base font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
-                      {srv.title[locale]}
-                    </h3>
-                    <p className="mt-2 line-clamp-2 text-pretty text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-balance text-[15px] font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-base">
+                        {srv.title[locale]}
+                      </h3>
+                      <ArrowUpRight
+                        className="mt-0.5 size-4 shrink-0 text-primary sm:hidden"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-pretty text-xs leading-relaxed text-muted-foreground sm:mt-2 sm:text-[13px]">
                       {srv.shortDescription[locale]}
                     </p>
                   </div>
-                </div>
 
-                <div className="mx-5 mb-5 flex items-center justify-between border-t border-border/70 pt-3 text-xs font-semibold text-primary">
-                  <span>{locale === "bn" ? "বিস্তারিত দেখুন" : "Service Details"}</span>
-                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  <div className="mt-4 hidden items-center justify-between border-t border-border/70 pt-3 text-xs font-semibold text-primary sm:flex">
+                    <span>{locale === "bn" ? "বিস্তারিত দেখুন" : "Service Details"}</span>
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </div>
                 </div>
               </Link>
             ))}
@@ -289,7 +297,7 @@ export default async function HomePage({
       </section>
 
       {/* FEATURED PORTFOLIO (6 Curated Case Studies on Homepage) */}
-      <section className="border-y border-border bg-muted/40 py-20 sm:py-24">
+      <section className="border-y border-border bg-muted/40 py-14 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
@@ -321,9 +329,9 @@ export default async function HomePage({
       </section>
 
       {/* PRINCIPAL ENGINEER & CHOWMUHANI OFFICE SHOWCASE */}
-      <section className="py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl space-y-16 px-4 sm:px-6">
-          <div className="grid items-center gap-10 rounded-3xl border border-border bg-card p-6 sm:p-10 lg:grid-cols-12">
+      <section className="py-14 sm:py-24">
+        <div className="mx-auto max-w-7xl space-y-10 px-4 sm:space-y-16 sm:px-6">
+          <div className="grid items-center gap-8 rounded-2xl border border-border bg-card p-5 sm:gap-10 sm:rounded-3xl sm:p-10 lg:grid-cols-12">
             <div className="space-y-3 lg:col-span-4">
               <div className="relative mx-auto aspect-4/5 max-w-xs overflow-hidden rounded-2xl border border-border bg-muted">
                 <Image
@@ -412,7 +420,7 @@ export default async function HomePage({
           </div>
 
           {/* CHOWMUHANI HEAD OFFICE & CLIENT BLUEPRINT HANDOVER SHOWCASE */}
-          <div className="rounded-3xl border border-border bg-muted/30 p-6 sm:p-10">
+          <div className="rounded-2xl border border-border bg-muted/30 p-4 sm:rounded-3xl sm:p-10">
             <OfficeAndHandoverShowcase
               locale={locale}
               officeGallery={uiContent.officeGallery}
@@ -423,7 +431,7 @@ export default async function HomePage({
       </section>
 
       {/* 6-STAGE ENGINEERING WORKFLOW */}
-      <section className="border-t border-border bg-slate-950 py-20 text-white sm:py-24">
+      <section className="border-t border-border bg-slate-950 py-14 text-white sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
@@ -474,7 +482,7 @@ export default async function HomePage({
       </section>
 
       {/* DESIGN PACKAGES & PRICING */}
-      <section className="border-t border-border py-20 sm:py-24">
+      <section className="border-t border-border py-14 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-semibold text-primary">
@@ -551,7 +559,7 @@ export default async function HomePage({
       </section>
 
       {/* INTERACTIVE CONSTRUCTION BUDGET CALCULATOR */}
-      <section className="border-t border-border bg-muted/40 py-20 sm:py-24">
+      <section className="border-t border-border bg-muted/40 py-14 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mx-auto mb-10 max-w-2xl text-center">
             <p className="text-xs font-semibold text-primary">
@@ -600,7 +608,7 @@ export default async function HomePage({
       </section>
 
       {/* CLIENT & NRB TESTIMONIALS */}
-      <section className="border-t border-border py-20 sm:py-24">
+      <section className="border-t border-border py-14 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-semibold text-primary">
@@ -654,7 +662,7 @@ export default async function HomePage({
       </section>
 
       {/* ENGINEERING INSIGHTS & GUIDES PREVIEW */}
-      <section className="border-t border-border bg-muted/30 py-20 sm:py-24">
+      <section className="border-t border-border bg-muted/30 py-14 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
@@ -723,7 +731,7 @@ export default async function HomePage({
       </section>
 
       {/* FREQUENTLY ASKED QUESTIONS */}
-      <section id="faq" data-aeo-faq="true" className="border-t border-border py-20 sm:py-24">
+      <section id="faq" data-aeo-faq="true" className="border-t border-border py-14 sm:py-24">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <div className="text-center">
             <p className="text-xs font-semibold text-primary">
@@ -760,7 +768,7 @@ export default async function HomePage({
       </section>
 
       {/* CONSULTATION & OFFICE CONTACT */}
-      <section id="contact" className="border-t border-border bg-muted/40 py-20 sm:py-24">
+      <section id="contact" className="border-t border-border bg-muted/40 py-14 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-5">
