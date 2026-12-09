@@ -11,11 +11,9 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#070d19",
     theme_color: "#0b4f9f",
     icons: [
-      {
-        src: "/images/brand/logo-fb.jpg",
-        sizes: "200x200",
-        type: "image/jpeg",
-      },
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
     ],
   };
 }

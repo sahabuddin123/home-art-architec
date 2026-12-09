@@ -46,8 +46,13 @@ export const metadata: Metadata = {
   creator: "Home Art Architects",
   publisher: "Home Art Architects",
   icons: {
-    icon: "/images/brand/logo-fb.jpg",
-    apple: "/images/brand/logo-fb.jpg",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    shortcut: "/favicon.ico",
   },
   other: {
     "geo.region": "BD-B",

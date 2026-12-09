@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect x="4" y="4" width="112" height="112" rx="26" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <defs>
+    <linearGradient id="roofG" x1="14" y1="14" x2="106" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FB923C"/>
+      <stop offset="1" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="blueG" x1="22" y1="34" x2="98" y2="104" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0EA5E9"/>
+      <stop offset="0.45" stop-color="#0284C7"/>
+      <stop offset="1" stop-color="#0B4F9F"/>
+    </linearGradient>
+  </defs>
+  <!-- Orange Pitched Roof with Chimney (exact Home Art Architects emblem) -->
+  <path d="M15 41.5L60 14L81 26.8V17.5H90.5V32.6L105 41.5V52.5L60 25L15 52.5V41.5Z" fill="url(#roofG)"/>
+  <!-- Blue Hexagonal HA Monogram Pillars & Central House Arch -->
+  <path fill-rule="evenodd" clip-rule="evenodd" d="
+    M22 54.5L35 46.5V64H42.5V42L60 31.3L77.5 42V64H85V46.5L98 54.5V86.5L85 94.5V75.5H77.5V99L64.5 106.5V75.5H55.5V106.5L42.5 99V75.5H35V94.5L22 86.5V54.5ZM55.5 46.8L60 44L64.5 46.8V64H55.5V46.8Z
+  " fill="url(#blueG)"/>
+</svg>
