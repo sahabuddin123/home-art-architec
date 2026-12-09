@@ -1,5 +1,6 @@
 "use client";
 
+import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";
 
@@ -70,7 +71,7 @@ export function AnalyticsScripts({ ga4Id, fbPixelId }: TrackingProps) {
     };
 
     events.forEach((ev) => window.addEventListener(ev, loadFbPixel, { once: true, passive: true }));
-    const timer = window.setTimeout(loadFbPixel, 3200);
+    const timer = window.setTimeout(loadFbPixel, 3000);
 
     return () => {
       cleanup();
@@ -79,8 +80,33 @@ export function AnalyticsScripts({ ga4Id, fbPixelId }: TrackingProps) {
   }, [cleanFb]);
 
   return (
-    <Suspense fallback={null}>
-      <RouteChangeTracker ga4Id={cleanGa4} fbPixelId={cleanFb} />
-    </Suspense>
+    <>
+      {cleanGa4 && (
+        <>
+          <Script
+            id="ga4-src"
+            src={`https://www.googletagmanager.com/gtag/js?id=${cleanGa4}`}
+            strategy="lazyOnload"
+          />
+          <Script
+            id="ga4-init"
+            strategy="lazyOnload"
+            dangerouslySetInnerHTML={{
+              __html: `
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                window.gtag = gtag;
+                gtag('js', new Date());
+                gtag('config', '${cleanGa4}', { send_page_view: true });
+              `,
+            }}
+          />
+        </>
+      )}
+
+      <Suspense fallback={null}>
+        <RouteChangeTracker ga4Id={cleanGa4} fbPixelId={cleanFb} />
+      </Suspense>
+    </>
   );
 }
