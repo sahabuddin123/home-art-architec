@@ -1026,131 +1026,184 @@ export function AdminDashboardClient() {
           )}
 
           {/* =========================================================
-              2. CLIENT LEADS CRM
+              2. CLIENT LEADS CRM (Subcom Order-Table Style)
              ========================================================= */}
           {activeModule === "leads" && (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  {["all", "new", "contacted", "site_visit", "converted", "archived"].map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => setLeadFilter(st)}
-                      className={`cursor-pointer rounded-xl px-3.5 py-2 text-xs font-bold capitalize ${
-                        leadFilter === st
-                          ? "bg-primary text-white"
-                          : "border border-border bg-card text-foreground"
-                      }`}
-                    >
-                      {st.replace("_", " ")}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <input
-                    type="search"
-                    placeholder="Search name, phone, area..."
-                    value={leadSearch}
-                    onChange={(e) => setLeadSearch(e.target.value)}
-                    className="rounded-xl border border-border bg-card px-3.5 py-2 text-xs text-foreground"
-                  />
-                  <button
-                    type="button"
-                    onClick={exportLeadsCsv}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-500"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>Export CSV</span>
-                  </button>
-                </div>
+            <div className="space-y-5">
+              {/* 4 Pastel Lead Funnel Cards */}
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  {
+                    label: "Total Inquiries",
+                    val: data?.metrics.total_leads ?? 0,
+                    sub: "All channels",
+                    bg: "bg-[#fdf0e6] dark:bg-orange-500/12",
+                  },
+                  {
+                    label: "Pending / New",
+                    val: data?.metrics.new_leads ?? 0,
+                    sub: "Awaiting callback",
+                    bg: "bg-[#eaf5ec] dark:bg-emerald-500/12",
+                  },
+                  {
+                    label: "Contacted & Site Visit",
+                    val:
+                      (data?.metrics.leads_by_status?.contacted ?? 0) +
+                      (data?.metrics.leads_by_status?.site_visit ?? 0),
+                    sub: "Active consultations",
+                    bg: "bg-[#ebeefe] dark:bg-indigo-500/12",
+                  },
+                  {
+                    label: "Converted Clients",
+                    val: data?.metrics.leads_by_status?.converted ?? 0,
+                    sub: "Confirmed projects",
+                    bg: "bg-[#e6f4f1] dark:bg-teal-500/12",
+                  },
+                ].map((k) => (
+                  <div key={k.label} className={`rounded-2xl p-4 sm:p-5 ${k.bg}`}>
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                      {k.label}
+                    </span>
+                    <p className="my-2 text-2xl font-extrabold text-slate-900 tabular-nums dark:text-white">
+                      {k.val}
+                    </p>
+                    <span className="inline-block rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-900/80 dark:text-slate-300">
+                      {k.sub}
+                    </span>
+                  </div>
+                ))}
               </div>
 
-              <div className="overflow-x-auto rounded-3xl border border-border bg-card">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-border bg-muted/60 text-xs uppercase text-muted-foreground">
-                    <tr>
-                      <th className="px-4 py-3.5">Client & Phone</th>
-                      <th className="px-4 py-3.5">Location</th>
-                      <th className="px-4 py-3.5">Service & Land</th>
-                      <th className="px-4 py-3.5">Notes</th>
-                      <th className="px-4 py-3.5">Status & Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {filteredLeads.length === 0 && (
-                      <tr>
-                        <td colSpan={5} className="px-4 py-10 text-center text-sm text-muted-foreground">
-                          No matching consultation leads found.
-                        </td>
-                      </tr>
-                    )}
-                    {filteredLeads.map((lead) => (
-                      <tr key={lead.id} className="hover:bg-muted/30">
-                        <td className="px-4 py-3.5">
-                          <p className="font-bold text-foreground">{lead.name}</p>
-                          <div className="mt-1 flex items-center gap-2 text-xs">
-                            <a href={`tel:${lead.phone}`} className="font-semibold text-primary hover:underline">
-                              {lead.phone}
-                            </a>
-                            <a
-                              href={`https://wa.me/88${lead.phone.replace(/\D+/g, "").replace(/^88/, "")}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-600"
-                            >
-                              WhatsApp
-                            </a>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3.5 text-xs font-medium">{lead.location}</td>
-                        <td className="px-4 py-3.5 text-xs">
-                          <p className="font-bold text-foreground">{lead.service_requested}</p>
-                          <p className="text-muted-foreground">
-                            {[lead.land_size, lead.floors].filter(Boolean).join(" • ")}
-                          </p>
-                        </td>
-                        <td className="max-w-xs px-4 py-3.5 text-xs text-muted-foreground">
-                          {lead.message || "—"}
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <div className="flex items-center gap-2">
-                            <select
-                              value={lead.status}
-                              onChange={async (e) => {
-                                await apiRequest(`leads/${lead.id}/status`, "PATCH", {
-                                  status: e.target.value,
-                                });
-                                notify("Lead status updated");
-                                if (token) loadDashboard(token);
-                              }}
-                              className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-bold"
-                            >
-                              <option value="new">New</option>
-                              <option value="contacted">Contacted</option>
-                              <option value="site_visit">Site Visit</option>
-                              <option value="converted">Converted</option>
-                              <option value="archived">Archived</option>
-                            </select>
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                await apiRequest(`leads/${lead.id}`, "DELETE");
-                                notify("Lead deleted");
-                                if (token) loadDashboard(token);
-                              }}
-                              aria-label="Delete lead"
-                              className="cursor-pointer rounded-lg p-1.5 text-red-500 hover:bg-red-500/10"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {["all", "new", "contacted", "site_visit", "converted", "archived"].map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setLeadFilter(st)}
+                        className={`cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold capitalize transition-colors ${
+                          leadFilter === st
+                            ? "bg-[#111315] text-white dark:bg-white dark:text-slate-950"
+                            : "bg-[#f4f5f7] text-slate-600 hover:bg-slate-200/70 dark:bg-slate-800 dark:text-slate-300"
+                        }`}
+                      >
+                        {st.replace("_", " ")}
+                      </button>
                     ))}
-                  </tbody>
-                </table>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="search"
+                      placeholder="Filter name, phone, area..."
+                      value={leadSearch}
+                      onChange={(e) => setLeadSearch(e.target.value)}
+                      className="h-9 rounded-xl border border-slate-200 bg-[#f8f9fb] px-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={exportLeadsCsv}
+                      className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[#111315] px-3.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-950"
+                    >
+                      <Download className="size-3.5" />
+                      <span>Export CSV</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[680px] text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-100 text-xs font-medium text-slate-400 dark:border-slate-800">
+                        <th className="pb-3 font-medium">Client</th>
+                        <th className="pb-3 font-medium">Location</th>
+                        <th className="pb-3 font-medium">Requested Service &amp; Plot</th>
+                        <th className="pb-3 font-medium">Notes</th>
+                        <th className="pb-3 text-right font-medium">Status &amp; Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                      {filteredLeads.length === 0 && (
+                        <tr>
+                          <td colSpan={5} className="py-12 text-center text-sm text-slate-400">
+                            No consultation inquiries match the current filter.
+                          </td>
+                        </tr>
+                      )}
+                      {filteredLeads.map((lead) => (
+                        <tr key={lead.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                          <td className="py-3.5 pr-4">
+                            <p className="font-bold text-blue-600 dark:text-blue-400">{lead.name}</p>
+                            <div className="mt-1 flex items-center gap-2 text-xs tabular-nums">
+                              <a
+                                href={`tel:${lead.phone}`}
+                                className="font-medium text-slate-600 hover:underline dark:text-slate-300"
+                              >
+                                {lead.phone}
+                              </a>
+                              <a
+                                href={`https://wa.me/88${lead.phone.replace(/\D+/g, "").replace(/^88/, "")}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400"
+                              >
+                                WhatsApp
+                              </a>
+                            </div>
+                          </td>
+                          <td className="py-3.5 pr-4 text-xs font-medium text-slate-600 dark:text-slate-300">
+                            {lead.location}
+                          </td>
+                          <td className="py-3.5 pr-4 text-xs">
+                            <p className="font-semibold text-slate-900 dark:text-white">
+                              {lead.service_requested}
+                            </p>
+                            <p className="text-slate-400">
+                              {[lead.land_size, lead.floors].filter(Boolean).join(" • ") || "—"}
+                            </p>
+                          </td>
+                          <td className="max-w-xs py-3.5 pr-4 text-xs text-slate-500">
+                            {lead.message || "—"}
+                          </td>
+                          <td className="py-3.5 text-right">
+                            <div className="inline-flex items-center gap-2">
+                              <select
+                                value={lead.status}
+                                onChange={async (e) => {
+                                  await apiRequest(`leads/${lead.id}/status`, "PATCH", {
+                                    status: e.target.value,
+                                  });
+                                  notify("Lead status updated");
+                                  if (token) loadDashboard(token);
+                                }}
+                                className="rounded-lg border border-slate-200 bg-[#f8f9fb] px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                              >
+                                <option value="new">● Pending (New)</option>
+                                <option value="contacted">● Contacted</option>
+                                <option value="site_visit">● Site Visit</option>
+                                <option value="converted">● Approved / Won</option>
+                                <option value="archived">● Archived</option>
+                              </select>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  await apiRequest(`leads/${lead.id}`, "DELETE");
+                                  notify("Lead deleted");
+                                  if (token) loadDashboard(token);
+                                }}
+                                aria-label="Delete lead"
+                                className="cursor-pointer rounded-lg bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-400"
+                              >
+                                <Trash2 className="size-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}
@@ -1173,10 +1226,10 @@ export function AdminDashboardClient() {
                     loadDashboard(token);
                   }
                 }}
-                className="space-y-4 rounded-3xl border border-border bg-card p-6 sm:p-8"
+                className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 sm:p-8"
               >
-                <h2 className="text-lg font-extrabold text-foreground">
-                  Homepage Hero Section & Top Announcement Bar
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  Homepage Hero Section &amp; Top Announcement Bar
                 </h2>
 
                 <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-3">
@@ -1345,9 +1398,9 @@ export function AdminDashboardClient() {
 
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white hover:bg-orange-700"
+                  className="cursor-pointer rounded-xl bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-950"
                 >
-                  Save Hero & Banner Content
+                  Save Hero &amp; Banner Content
                 </button>
               </form>
 
@@ -1364,10 +1417,10 @@ export function AdminDashboardClient() {
                     loadDashboard(token);
                   }
                 }}
-                className="space-y-5 rounded-3xl border border-border bg-card p-6 sm:p-8"
+                className="space-y-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 sm:p-8"
               >
-                <h2 className="text-lg font-extrabold text-foreground">
-                  Brand Identity, Principal Engineer, Contact & Counter Stats
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  Brand Identity, Principal Engineer, Contact &amp; SEO Keywords
                 </h2>
 
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -1604,9 +1657,9 @@ export function AdminDashboardClient() {
 
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-blue-800"
+                  className="cursor-pointer rounded-xl bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-950"
                 >
-                  Save Global Brand & Contact Settings
+                  Save Global Brand &amp; SEO Settings
                 </button>
               </form>
             </div>
@@ -1653,19 +1706,19 @@ export function AdminDashboardClient() {
                     loadDashboard(token);
                   }
                 }}
-                className="space-y-4 rounded-3xl border border-border bg-card p-6 lg:col-span-6"
+                className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-6"
               >
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-extrabold text-foreground">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
                     {editingServiceId ? "Edit Engineering Service" : "Add New Engineering Service"}
                   </h2>
                   {editingServiceId && (
                     <button
                       type="button"
                       onClick={() => setEditingServiceId(null)}
-                      className="text-xs font-bold text-accent hover:underline"
+                      className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-600 dark:bg-blue-500/15 dark:text-blue-400"
                     >
-                      + Switch to Create New
+                      + Create New
                     </button>
                   )}
                 </div>
@@ -1822,31 +1875,47 @@ export function AdminDashboardClient() {
 
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-blue-800"
+                  className="cursor-pointer rounded-xl bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-950"
                 >
                   {editingServiceId ? "Update Service" : "Publish Service"}
                 </button>
               </form>
 
-              <div className="space-y-2.5 rounded-3xl border border-border bg-card p-6 lg:col-span-6 max-h-[760px] overflow-y-auto">
-                <h3 className="text-sm font-extrabold uppercase tracking-wider text-muted-foreground">
-                  All Services ({data?.services.length || 0})
-                </h3>
+              <div className="max-h-[760px] space-y-2.5 overflow-y-auto rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-6">
+                <div className="mb-3 flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Active Services
+                  </h3>
+                  <span className="rounded-lg bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600 tabular-nums dark:bg-slate-800 dark:text-slate-300">
+                    {data?.services.length || 0} Total
+                  </span>
+                </div>
                 {data?.services.map((s) => (
                   <div
                     key={s.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-background p-3.5 text-xs"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-[#f8f9fb] p-3 text-xs transition-colors hover:bg-slate-100/70 dark:border-slate-800 dark:bg-slate-800/50"
                   >
-                    <div>
-                      <p className="font-bold text-foreground">
-                        {s.title.bn}{" "}
-                        {!s.is_active && (
-                          <span className="ml-1 rounded bg-red-500/15 px-1.5 py-0.5 text-[10px] text-red-500">
-                            Hidden
-                          </span>
-                        )}
-                      </p>
-                      <p className="text-muted-foreground">{s.title.en}</p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="relative size-11 shrink-0 overflow-hidden rounded-xl border border-slate-200/70 bg-slate-200 dark:border-slate-700">
+                        <Image
+                          src={s.image || "/images/projects/proj-duplex-1.jpg"}
+                          alt={s.title.en}
+                          fill
+                          sizes="44px"
+                          className="object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate font-bold text-slate-900 dark:text-white">
+                          {s.title.en}
+                          {!s.is_active && (
+                            <span className="ml-1.5 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] text-rose-600">
+                              Hidden
+                            </span>
+                          )}
+                        </p>
+                        <p className="truncate text-slate-500">{s.title.bn}</p>
+                      </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
                       <button
@@ -1872,9 +1941,9 @@ export function AdminDashboardClient() {
                             is_active: s.is_active ?? true,
                           });
                         }}
-                        className="cursor-pointer rounded-lg bg-primary/10 px-2.5 py-1.5 font-bold text-primary hover:bg-primary/20"
+                        className="cursor-pointer rounded-lg bg-blue-50 px-3 py-1.5 font-semibold text-blue-600 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-400"
                       >
-                        <Edit3 className="h-3.5 w-3.5" />
+                        Edit
                       </button>
                       <button
                         type="button"
@@ -1883,9 +1952,10 @@ export function AdminDashboardClient() {
                           notify("Service deleted");
                           if (token) loadDashboard(token);
                         }}
-                        className="cursor-pointer rounded-lg bg-red-500/10 px-2.5 py-1.5 font-bold text-red-600 hover:bg-red-500/20"
+                        aria-label="Delete service"
+                        className="cursor-pointer rounded-lg bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-400"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="size-3.5" />
                       </button>
                     </div>
                   </div>
@@ -1932,19 +2002,19 @@ export function AdminDashboardClient() {
                     loadDashboard(token);
                   }
                 }}
-                className="space-y-4 rounded-3xl border border-border bg-card p-6 lg:col-span-7"
+                className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-7"
               >
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-extrabold text-foreground">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
                     {editingProjectId ? "Edit Portfolio Case Study" : "Publish New Portfolio Project"}
                   </h2>
                   {editingProjectId && (
                     <button
                       type="button"
                       onClick={() => setEditingProjectId(null)}
-                      className="text-xs font-bold text-accent hover:underline"
+                      className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-600 dark:bg-blue-500/15 dark:text-blue-400"
                     >
-                      + Create New Instead
+                      + Create New
                     </button>
                   )}
                 </div>
@@ -2121,26 +2191,45 @@ export function AdminDashboardClient() {
 
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white hover:bg-blue-800"
+                  className="cursor-pointer rounded-xl bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-950"
                 >
                   {editingProjectId ? "Save Project Changes" : "Publish Project"}
                 </button>
               </form>
 
-              <div className="space-y-3 rounded-3xl border border-border bg-card p-6 lg:col-span-5 max-h-[760px] overflow-y-auto">
-                <h3 className="text-sm font-extrabold uppercase tracking-wider text-muted-foreground">
-                  Published Projects ({data?.projects.length || 0})
-                </h3>
+              <div className="max-h-[760px] space-y-2.5 overflow-y-auto rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-5">
+                <div className="mb-3 flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Portfolio Case Studies
+                  </h3>
+                  <span className="rounded-lg bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600 tabular-nums dark:bg-slate-800 dark:text-slate-300">
+                    {data?.projects.length || 0} Total
+                  </span>
+                </div>
                 {data?.projects.map((p) => (
                   <div
                     key={p.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-background p-3.5 text-xs"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-[#f8f9fb] p-3 text-xs transition-colors hover:bg-slate-100/70 dark:border-slate-800 dark:bg-slate-800/50"
                   >
-                    <div>
-                      <p className="font-bold text-foreground">{p.title.bn}</p>
-                      <p className="text-muted-foreground">
-                        {p.location.en} • {p.areaSqft}
-                      </p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-slate-200/70 bg-slate-200 dark:border-slate-700">
+                        <Image
+                          src={p.image}
+                          alt={p.title.en}
+                          fill
+                          sizes="48px"
+                          className="object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate font-bold text-slate-900 dark:text-white">
+                          {p.title.en}
+                        </p>
+                        <p className="truncate text-slate-500">
+                          {p.district || "Noakhali"} •{" "}
+                          {Array.isArray(p.gallery) ? p.gallery.length : 1} Photos
+                        </p>
+                      </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
                       <button
@@ -2175,9 +2264,9 @@ export function AdminDashboardClient() {
                             is_active: p.is_active ?? true,
                           });
                         }}
-                        className="cursor-pointer rounded-lg bg-primary/10 px-2.5 py-1.5 text-primary"
+                        className="cursor-pointer rounded-lg bg-blue-50 px-3 py-1.5 font-semibold text-blue-600 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-400"
                       >
-                        <Edit3 className="h-3.5 w-3.5" />
+                        Edit
                       </button>
                       <button
                         type="button"
@@ -2186,9 +2275,10 @@ export function AdminDashboardClient() {
                           notify("Project deleted");
                           if (token) loadDashboard(token);
                         }}
-                        className="cursor-pointer rounded-lg bg-red-500/10 px-2.5 py-1.5 text-red-600"
+                        aria-label="Delete project"
+                        className="cursor-pointer rounded-lg bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-400"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="size-3.5" />
                       </button>
                     </div>
                   </div>
@@ -2237,9 +2327,9 @@ export function AdminDashboardClient() {
                       loadDashboard(token);
                     }
                   }}
-                  className="space-y-4 rounded-3xl border border-border bg-card p-6 lg:col-span-7"
+                  className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-7"
                 >
-                  <h2 className="text-lg font-extrabold text-foreground">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
                     {editingPkgId ? "Edit Design Pricing Package" : "Create Design Pricing Package"}
                   </h2>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -2325,26 +2415,26 @@ export function AdminDashboardClient() {
                   </label>
                   <button
                     type="submit"
-                    className="cursor-pointer rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white"
+                    className="cursor-pointer rounded-xl bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-900"
                   >
                     {editingPkgId ? "Update Package" : "Save Package"}
                   </button>
                 </form>
 
-                <div className="space-y-3 rounded-3xl border border-border bg-card p-6 lg:col-span-5">
-                  <h3 className="text-sm font-extrabold uppercase tracking-wider text-muted-foreground">
+                <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-5">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                     Active Design Packages ({data?.packages.length || 0})
                   </h3>
                   {data?.packages.map((pkg) => (
                     <div
                       key={pkg.id}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-background p-4 text-xs"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-[#f8f9fb] p-4 text-xs dark:border-slate-800 dark:bg-slate-800/50"
                     >
                       <div>
-                        <p className="font-bold text-foreground">
-                          {pkg.name.bn} ({pkg.rateLabel.en})
+                        <p className="font-bold text-slate-900 dark:text-white">
+                          {pkg.name.en} ({pkg.rateLabel.en})
                         </p>
-                        <p className="text-muted-foreground">{pkg.name.en}</p>
+                        <p className="text-slate-500">{pkg.name.bn}</p>
                       </div>
                       <div className="flex gap-1.5">
                         <button
@@ -2368,9 +2458,9 @@ export function AdminDashboardClient() {
                               is_active: pkg.is_active ?? true,
                             });
                           }}
-                          className="cursor-pointer rounded-lg bg-primary/10 p-1.5 text-primary"
+                          className="cursor-pointer rounded-lg bg-blue-50 px-3 py-1.5 font-semibold text-blue-600 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-400"
                         >
-                          <Edit3 className="h-3.5 w-3.5" />
+                          Edit
                         </button>
                         <button
                           type="button"
@@ -2379,9 +2469,10 @@ export function AdminDashboardClient() {
                             notify("Package deleted");
                             if (token) loadDashboard(token);
                           }}
-                          className="cursor-pointer rounded-lg bg-red-500/10 p-1.5 text-red-600"
+                          aria-label="Delete package"
+                          className="cursor-pointer rounded-lg bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-400"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="size-3.5" />
                         </button>
                       </div>
                     </div>
@@ -2402,15 +2493,17 @@ export function AdminDashboardClient() {
                     loadDashboard(token);
                   }
                 }}
-                className="space-y-4 rounded-3xl border border-border bg-card p-6"
+                className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
               >
-                <h3 className="text-base font-extrabold text-foreground">
-                  6-Stage Local & NRB Engineering Roadmap Steps
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  6-Stage Local &amp; NRB Engineering Roadmap Steps
                 </h3>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {workflowForm.map((wf, idx) => (
-                    <div key={wf.step} className="space-y-2 rounded-2xl border border-border bg-background p-4">
-                      <span className="font-mono text-xs font-black text-accent">STEP {wf.step}</span>
+                    <div key={wf.step} className="space-y-2 rounded-xl border border-slate-100 bg-[#f8f9fb] p-4 dark:border-slate-800 dark:bg-slate-800/50">
+                      <span className="inline-block rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                        STEP {wf.step}
+                      </span>
                       <input
                         type="text"
                         value={wf.title.bn}
@@ -2419,7 +2512,7 @@ export function AdminDashboardClient() {
                           next[idx] = { ...next[idx], title: { ...next[idx].title, bn: e.target.value } };
                           setWorkflowForm(next);
                         }}
-                        className="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-bold"
+                        className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-900"
                       />
                       <input
                         type="text"
@@ -2429,7 +2522,7 @@ export function AdminDashboardClient() {
                           next[idx] = { ...next[idx], title: { ...next[idx].title, en: e.target.value } };
                           setWorkflowForm(next);
                         }}
-                        className="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs"
+                        className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900"
                       />
                       <textarea
                         rows={2}
@@ -2442,14 +2535,14 @@ export function AdminDashboardClient() {
                           };
                           setWorkflowForm(next);
                         }}
-                        className="w-full rounded-lg border border-border bg-card px-2.5 py-1 text-[11px]"
+                        className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] dark:border-slate-700 dark:bg-slate-900"
                       />
                     </div>
                   ))}
                 </div>
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-xl bg-accent px-5 py-2.5 text-xs font-bold text-white"
+                  className="cursor-pointer rounded-xl bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-950"
                 >
                   Save 6-Stage Roadmap
                 </button>
@@ -2473,14 +2566,14 @@ export function AdminDashboardClient() {
                   loadDashboard(token);
                 }
               }}
-              className="max-w-4xl space-y-6 rounded-3xl border border-border bg-card p-6 sm:p-8"
+              className="max-w-4xl space-y-6 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 sm:p-8"
             >
               <div>
-                <h2 className="text-lg font-extrabold text-foreground">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
                   Dynamic BOQ Construction Market Rates (BDT / Material Factors)
                 </h2>
-                <p className="text-xs text-muted-foreground">
-                  Adjusting rod, cement, or per-sq.ft rates here immediately updates all calculations on `/bn/calculator`, `/en/calculator` & the Homepage Estimator.
+                <p className="mt-1 text-xs text-slate-500">
+                  Adjusting rod, cement, or per-sq.ft rates here immediately updates all calculations on `/bn/calculator`, `/en/calculator` &amp; the Homepage Estimator.
                 </p>
               </div>
 
@@ -2559,7 +2652,7 @@ export function AdminDashboardClient() {
 
               <button
                 type="submit"
-                className="cursor-pointer rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white hover:bg-orange-700"
+                className="cursor-pointer rounded-xl bg-[#111315] px-6 py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-950"
               >
                 Save BOQ Calculator Rates
               </button>
@@ -2594,17 +2687,17 @@ export function AdminDashboardClient() {
                     loadDashboard(token);
                   }
                 }}
-                className="space-y-4 rounded-3xl border border-border bg-card p-6 lg:col-span-7"
+                className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-7"
               >
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-extrabold text-foreground">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
                     {editingArtId ? "Edit Engineering Guide" : "Publish Engineering Guide"}
                   </h2>
                   {editingArtId && (
                     <button
                       type="button"
                       onClick={() => setEditingArtId(null)}
-                      className="text-xs font-bold text-accent"
+                      className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-600 dark:bg-blue-500/15 dark:text-blue-400"
                     >
                       + New Article
                     </button>
@@ -2642,13 +2735,31 @@ export function AdminDashboardClient() {
                     <option value="cost">Budget & Home Loan</option>
                     <option value="nrb">NRB Home Building</option>
                   </select>
-                  <input
-                    type="text"
-                    value={artForm.image}
-                    onChange={(e) => setArtForm({ ...artForm, image: e.target.value })}
-                    placeholder="Cover Image URL"
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm"
-                  />
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={artForm.image}
+                      onChange={(e) => setArtForm({ ...artForm, image: e.target.value })}
+                      placeholder="Cover Image URL"
+                      className="flex-1 rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm"
+                    />
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#111315] px-3.5 py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-950">
+                      <Upload className="size-3.5" />
+                      <span>Upload</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (f) {
+                            const url = await handleUploadImageFile(f, "articles");
+                            if (url) setArtForm({ ...artForm, image: url });
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -2691,24 +2802,35 @@ export function AdminDashboardClient() {
 
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white"
+                  className="cursor-pointer rounded-xl bg-[#111315] px-6 py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-950"
                 >
                   {editingArtId ? "Update Guide" : "Publish Guide"}
                 </button>
               </form>
 
-              <div className="space-y-3 rounded-3xl border border-border bg-card p-6 lg:col-span-5">
-                <h3 className="text-sm font-extrabold uppercase tracking-wider text-muted-foreground">
+              <div className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-5">
+                <h3 className="mb-3 text-sm font-bold text-slate-900 dark:text-white">
                   Published Guides ({data?.articles.length || 0})
                 </h3>
                 {data?.articles.map((a) => (
                   <div
                     key={a.id}
-                    className="flex items-start justify-between gap-3 rounded-2xl border border-border bg-background p-3.5 text-xs"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-[#f8f9fb] p-3 text-xs dark:border-slate-800 dark:bg-slate-800/50"
                   >
-                    <div>
-                      <p className="font-bold text-foreground">{a.title.bn}</p>
-                      <p className="mt-0.5 text-muted-foreground">{a.title.en}</p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="relative size-11 shrink-0 overflow-hidden rounded-xl border border-slate-200/70 bg-slate-200 dark:border-slate-700">
+                        <Image
+                          src={a.image || "/images/projects/proj-duplex-1.jpg"}
+                          alt={a.title.en}
+                          fill
+                          sizes="44px"
+                          className="object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate font-bold text-slate-900 dark:text-white">{a.title.en}</p>
+                        <p className="truncate text-slate-500">{a.title.bn}</p>
+                      </div>
                     </div>
                     <div className="flex shrink-0 gap-1.5">
                       <button
@@ -2727,9 +2849,9 @@ export function AdminDashboardClient() {
                             is_active: a.is_active ?? true,
                           });
                         }}
-                        className="cursor-pointer rounded-lg bg-primary/10 p-1.5 text-primary"
+                        className="cursor-pointer rounded-lg bg-blue-50 px-3 py-1.5 font-semibold text-blue-600 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-400"
                       >
-                        <Edit3 className="h-3.5 w-3.5" />
+                        Edit
                       </button>
                       <button
                         type="button"
@@ -2738,9 +2860,10 @@ export function AdminDashboardClient() {
                           notify("Article deleted");
                           if (token) loadDashboard(token);
                         }}
-                        className="cursor-pointer rounded-lg bg-red-500/10 p-1.5 text-red-600"
+                        aria-label="Delete guide"
+                        className="cursor-pointer rounded-lg bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-400"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="size-3.5" />
                       </button>
                     </div>
                   </div>
@@ -2781,9 +2904,9 @@ export function AdminDashboardClient() {
                     loadDashboard(token);
                   }
                 }}
-                className="space-y-4 rounded-3xl border border-border bg-card p-6 lg:col-span-6"
+                className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-6"
               >
-                <h2 className="text-lg font-extrabold text-foreground">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
                   {editingTmId ? "Edit Client Review" : "Add Client / NRB Testimonial"}
                 </h2>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -2887,26 +3010,32 @@ export function AdminDashboardClient() {
                 </label>
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white"
+                  className="cursor-pointer rounded-xl bg-[#111315] px-6 py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-950"
                 >
                   {editingTmId ? "Update Testimonial" : "Publish Testimonial"}
                 </button>
               </form>
 
-              <div className="space-y-3 rounded-3xl border border-border bg-card p-6 lg:col-span-6">
-                <h3 className="text-sm font-extrabold uppercase tracking-wider text-muted-foreground">
-                  Client Testimonials ({data?.testimonials.length || 0})
+              <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-6">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Verified Client Reviews ({data?.testimonials.length || 0})
                 </h3>
                 {data?.testimonials.map((tm) => (
                   <div
                     key={tm.id}
-                    className="flex items-start justify-between gap-3 rounded-2xl border border-border bg-background p-4 text-xs"
+                    className="flex items-start justify-between gap-3 rounded-xl border border-slate-100 bg-[#f8f9fb] p-4 text-xs dark:border-slate-800 dark:bg-slate-800/50"
                   >
                     <div>
-                      <p className="font-bold text-foreground">
-                        {tm.clientName.bn} {tm.isNrb && <span className="text-emerald-600">(NRB)</span>}
+                      <p className="font-bold text-slate-900 dark:text-white">
+                        {tm.clientName.en}{" "}
+                        <span className="ml-1 text-amber-500">{tm.rating}★</span>
+                        {tm.isNrb && (
+                          <span className="ml-1.5 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                            NRB
+                          </span>
+                        )}
                       </p>
-                      <p className="mt-1 line-clamp-2 text-muted-foreground">{tm.quote.bn}</p>
+                      <p className="mt-1 line-clamp-2 text-slate-500">{tm.quote.en}</p>
                     </div>
                     <div className="flex shrink-0 gap-1.5">
                       <button
@@ -2929,9 +3058,9 @@ export function AdminDashboardClient() {
                             is_active: tm.is_active ?? true,
                           });
                         }}
-                        className="cursor-pointer rounded-lg bg-primary/10 p-1.5 text-primary"
+                        className="cursor-pointer rounded-lg bg-blue-50 px-3 py-1.5 font-semibold text-blue-600 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-400"
                       >
-                        <Edit3 className="h-3.5 w-3.5" />
+                        Edit
                       </button>
                       <button
                         type="button"
@@ -2940,9 +3069,10 @@ export function AdminDashboardClient() {
                           notify("Testimonial deleted");
                           if (token) loadDashboard(token);
                         }}
-                        className="cursor-pointer rounded-lg bg-red-500/10 p-1.5 text-red-600"
+                        aria-label="Delete review"
+                        className="cursor-pointer rounded-lg bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-400"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="size-3.5" />
                       </button>
                     </div>
                   </div>
@@ -2976,9 +3106,9 @@ export function AdminDashboardClient() {
                     loadDashboard(token);
                   }
                 }}
-                className="space-y-4 rounded-3xl border border-border bg-card p-6 lg:col-span-6"
+                className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-6"
               >
-                <h2 className="text-lg font-extrabold text-foreground">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
                   {editingFaqId ? "Edit AEO FAQ Entry" : "Add AEO Structured FAQ"}
                 </h2>
                 <input
@@ -3015,24 +3145,24 @@ export function AdminDashboardClient() {
                 />
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white"
+                  className="cursor-pointer rounded-xl bg-[#111315] px-6 py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-950"
                 >
                   {editingFaqId ? "Save FAQ Changes" : "Publish FAQ"}
                 </button>
               </form>
 
-              <div className="space-y-3 rounded-3xl border border-border bg-card p-6 lg:col-span-6">
-                <h3 className="text-sm font-extrabold uppercase tracking-wider text-muted-foreground">
+              <div className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-6">
+                <h3 className="mb-3 text-sm font-bold text-slate-900 dark:text-white">
                   Active FAQPage JSON-LD Items ({data?.faqs.length || 0})
                 </h3>
                 {data?.faqs.map((f) => (
                   <div
                     key={f.id}
-                    className="flex items-start justify-between gap-3 rounded-2xl border border-border bg-background p-3.5 text-xs"
+                    className="flex items-start justify-between gap-3 rounded-xl border border-slate-100 bg-[#f8f9fb] p-3.5 text-xs dark:border-slate-800 dark:bg-slate-800/50"
                   >
                     <div>
-                      <p className="font-bold text-foreground">{f.question.bn}</p>
-                      <p className="mt-0.5 text-muted-foreground">{f.question.en}</p>
+                      <p className="font-bold text-slate-900 dark:text-white">{f.question.en}</p>
+                      <p className="mt-0.5 text-slate-500">{f.question.bn}</p>
                     </div>
                     <div className="flex shrink-0 gap-1.5">
                       <button
@@ -3048,9 +3178,9 @@ export function AdminDashboardClient() {
                             is_active: f.is_active ?? true,
                           });
                         }}
-                        className="cursor-pointer rounded-lg bg-primary/10 p-1.5 text-primary"
+                        className="cursor-pointer rounded-lg bg-blue-50 px-3 py-1.5 font-semibold text-blue-600 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-400"
                       >
-                        <Edit3 className="h-3.5 w-3.5" />
+                        Edit
                       </button>
                       <button
                         type="button"
@@ -3059,9 +3189,10 @@ export function AdminDashboardClient() {
                           notify("FAQ deleted");
                           if (token) loadDashboard(token);
                         }}
-                        className="cursor-pointer rounded-lg bg-red-500/10 p-1.5 text-red-600"
+                        aria-label="Delete FAQ"
+                        className="cursor-pointer rounded-lg bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-400"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="size-3.5" />
                       </button>
                     </div>
                   </div>
@@ -3075,17 +3206,17 @@ export function AdminDashboardClient() {
              ========================================================= */}
           {activeModule === "media" && (
             <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-border bg-card p-6">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
                 <div>
-                  <h2 className="text-lg font-extrabold text-foreground">
-                    Secure Media Library (Magic-Byte Verified, No-SVG XSS Protection)
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                    Secure Media Library ({data?.media.length || 0} Verified Assets)
                   </h2>
-                  <p className="text-xs text-muted-foreground">
-                    Upload 3D architectural renders, site photos, or team portraits (JPG, PNG, WebP up to 6MB) and copy URLs into any project or article.
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Magic-byte verified JPG, PNG &amp; WebP uploads (up to 6MB). Copy any URL directly into projects, services, or guides.
                   </p>
                 </div>
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-orange-700">
-                  <Plus className="h-4 w-4" />
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs hover:opacity-90 dark:bg-white dark:text-slate-950">
+                  <Plus className="size-4" />
                   <span>{uploadingMedia ? "Uploading..." : "Upload New Image"}</span>
                   <input
                     type="file"
@@ -3101,24 +3232,38 @@ export function AdminDashboardClient() {
 
               <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {data?.media.map((m) => (
-                  <div key={m.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+                  <div
+                    key={m.id}
+                    className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900"
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={m.public_url} alt={m.original_name} className="h-40 w-full object-cover bg-muted" />
-                    <div className="p-3 text-xs">
-                      <p className="truncate font-bold text-foreground">{m.original_name}</p>
-                      <p className="text-[11px] text-muted-foreground">
-                        {(m.size_bytes / 1024).toFixed(1)} KB • {m.mime_type}
+                    <img
+                      src={m.public_url}
+                      alt={m.original_name}
+                      className="h-40 w-full bg-slate-100 object-cover dark:bg-slate-800"
+                    />
+                    <div className="p-3.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="truncate font-bold text-slate-900 dark:text-white">
+                          {m.original_name}
+                        </p>
+                        <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                          {m.folder}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-slate-400 tabular-nums">
+                        {(m.size_bytes / 1024).toFixed(0)} KB • {m.mime_type}
                       </p>
-                      <div className="mt-2.5 flex items-center justify-between gap-2">
+                      <div className="mt-3 flex items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => {
                             navigator.clipboard.writeText(m.public_url);
                             notify("Copied image URL to clipboard!");
                           }}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1 font-bold text-primary"
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 font-semibold text-blue-600 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-400"
                         >
-                          <Copy className="h-3 w-3" />
+                          <Copy className="size-3" />
                           <span>Copy URL</span>
                         </button>
                         <button
@@ -3128,9 +3273,10 @@ export function AdminDashboardClient() {
                             notify("Media deleted");
                             if (token) loadDashboard(token);
                           }}
-                          className="cursor-pointer rounded-lg bg-red-500/10 p-1 text-red-600"
+                          aria-label="Delete media"
+                          className="cursor-pointer rounded-lg bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-400"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="size-3.5" />
                         </button>
                       </div>
                     </div>
@@ -3144,96 +3290,125 @@ export function AdminDashboardClient() {
               12. GA4, GTM & FACEBOOK PIXEL / META CAPI
              ========================================================= */}
           {activeModule === "tracking" && (
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const ok = await apiRequest("tracking", "PUT", {
-                  gtmId,
-                  ga4Id,
-                  fbPixelId,
-                  metaCapiToken: metaCapiToken || undefined,
-                  capiEnabled,
-                });
-                if (ok && token) {
-                  setMetaCapiToken("");
-                  notify("GA4, GTM & Meta Pixel/CAPI configuration saved & Redis cache refreshed!");
-                  loadDashboard(token);
-                }
-              }}
-              className="max-w-2xl space-y-5 rounded-3xl border border-border bg-card p-6 sm:p-8"
-            >
-              <h2 className="text-lg font-extrabold text-foreground">
-                GA4, Google Tag Manager & Facebook Pixel + Server CAPI
-              </h2>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-bold">GTM Container ID</label>
-                  <input
-                    type="text"
-                    value={gtmId}
-                    onChange={(e) => setGtmId(e.target.value)}
-                    placeholder="GTM-XXXXXXX"
-                    className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm"
-                  />
+            <div className="space-y-6 max-w-3xl">
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="rounded-2xl bg-[#ebeefe] p-4 dark:bg-indigo-500/12">
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Google Tag Manager
+                  </span>
+                  <p className="mt-1.5 text-lg font-bold text-slate-900 dark:text-white">
+                    {gtmId || "Not Set"}
+                  </p>
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold">GA4 Measurement ID</label>
-                  <input
-                    type="text"
-                    value={ga4Id}
-                    onChange={(e) => setGa4Id(e.target.value)}
-                    placeholder="G-XXXXXXXXXX"
-                    className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm"
-                  />
+                <div className="rounded-2xl bg-[#e6f4f1] p-4 dark:bg-teal-500/12">
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    GA4 Analytics
+                  </span>
+                  <p className="mt-1.5 text-lg font-bold text-slate-900 dark:text-white">
+                    {ga4Id || "Not Set"}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-[#eaf5ec] p-4 dark:bg-emerald-500/12">
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    Meta Pixel &amp; CAPI
+                  </span>
+                  <p className="mt-1.5 text-lg font-bold text-slate-900 dark:text-white">
+                    {capiEnabled ? "Deduplicated ON" : "Browser Only"}
+                  </p>
                 </div>
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold">Facebook / Meta Pixel ID</label>
-                <input
-                  type="text"
-                  value={fbPixelId}
-                  onChange={(e) => setFbPixelId(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold">
-                  Meta Conversions API (CAPI) Server Access Token{" "}
-                  {data?.tracking.hasMetaToken && (
-                    <span className="text-emerald-600">(Encrypted Server Token Active)</span>
-                  )}
-                </label>
-                <input
-                  type="password"
-                  value={metaCapiToken}
-                  onChange={(e) => setMetaCapiToken(e.target.value)}
-                  placeholder="EAA... (Never exposed to browser JS bundle)"
-                  className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm"
-                />
-              </div>
-              <label className="flex items-center gap-2 text-sm font-medium">
-                <input
-                  type="checkbox"
-                  checked={capiEnabled}
-                  onChange={(e) => setCapiEnabled(e.target.checked)}
-                  className="h-4 w-4 accent-primary"
-                />
-                <span>Enable Event-ID Deduplicated Server-Side Meta CAPI Forwarding</span>
-              </label>
-              <button
-                type="submit"
-                className="cursor-pointer rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white"
+
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const ok = await apiRequest("tracking", "PUT", {
+                    gtmId,
+                    ga4Id,
+                    fbPixelId,
+                    metaCapiToken: metaCapiToken || undefined,
+                    capiEnabled,
+                  });
+                  if (ok && token) {
+                    setMetaCapiToken("");
+                    notify("GA4, GTM & Meta Pixel/CAPI configuration saved & Redis cache refreshed!");
+                    loadDashboard(token);
+                  }
+                }}
+                className="space-y-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 sm:p-8"
               >
-                Save Marketing Configuration
-              </button>
-            </form>
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  GA4, Google Tag Manager &amp; Facebook Pixel + Server CAPI
+                </h2>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold">GTM Container ID</label>
+                    <input
+                      type="text"
+                      value={gtmId}
+                      onChange={(e) => setGtmId(e.target.value)}
+                      placeholder="GTM-XXXXXXX"
+                      className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold">GA4 Measurement ID</label>
+                    <input
+                      type="text"
+                      value={ga4Id}
+                      onChange={(e) => setGa4Id(e.target.value)}
+                      placeholder="G-XXXXXXXXXX"
+                      className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-bold">Facebook / Meta Pixel ID</label>
+                  <input
+                    type="text"
+                    value={fbPixelId}
+                    onChange={(e) => setFbPixelId(e.target.value)}
+                    className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-bold">
+                    Meta Conversions API (CAPI) Server Access Token{" "}
+                    {data?.tracking.hasMetaToken && (
+                      <span className="text-emerald-600">(Encrypted Server Token Active)</span>
+                    )}
+                  </label>
+                  <input
+                    type="password"
+                    value={metaCapiToken}
+                    onChange={(e) => setMetaCapiToken(e.target.value)}
+                    placeholder="EAA... (Never exposed to browser JS bundle)"
+                    className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm"
+                  />
+                </div>
+                <label className="flex items-center gap-2 text-sm font-medium">
+                  <input
+                    type="checkbox"
+                    checked={capiEnabled}
+                    onChange={(e) => setCapiEnabled(e.target.checked)}
+                    className="h-4 w-4 accent-slate-900"
+                  />
+                  <span>Enable Event-ID Deduplicated Server-Side Meta CAPI Forwarding</span>
+                </label>
+                <button
+                  type="submit"
+                  className="cursor-pointer rounded-xl bg-[#111315] px-6 py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-950"
+                >
+                  Save Integration Settings
+                </button>
+              </form>
+            </div>
           )}
 
           {/* =========================================================
               13. SECURITY HARDENING, PASSWORD & AUDIT LOGS
              ========================================================= */}
           {activeModule === "security" && (
-            <div className="grid gap-8 lg:grid-cols-12">
+            <div className="grid gap-6 lg:grid-cols-12">
               <div className="space-y-6 lg:col-span-5">
                 <form
                   onSubmit={async (e) => {
@@ -3245,10 +3420,10 @@ export function AdminDashboardClient() {
                       loadDashboard(token);
                     }
                   }}
-                  className="space-y-4 rounded-3xl border border-border bg-card p-6"
+                  className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
                 >
-                  <h2 className="text-base font-extrabold text-foreground">
-                    Update Admin Profile & Password
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                    Update Admin Profile &amp; Password
                   </h2>
                   <input
                     type="text"
@@ -3282,18 +3457,19 @@ export function AdminDashboardClient() {
                   />
                   <button
                     type="submit"
-                    className="cursor-pointer rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-white"
+                    className="cursor-pointer rounded-xl bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-slate-950"
                   >
                     Update Password
                   </button>
                 </form>
 
-                <div className="rounded-3xl border border-border bg-card p-6 space-y-3">
-                  <h3 className="text-sm font-extrabold text-foreground">
+                <div className="space-y-3 rounded-2xl bg-[#fae9ec] p-6 dark:bg-rose-500/12">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                     Active Sanctum Token Sessions ({data?.admin_user?.active_sessions || 1})
                   </h3>
-                  <p className="text-xs text-muted-foreground">
-                    Last Login IP: <strong>{data?.admin_user?.last_login_ip || "127.0.0.1"}</strong>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    PostgreSQL Engine: <strong>{data?.system.db_connection?.toUpperCase()}</strong> • Last Login IP:{" "}
+                    <strong>{data?.admin_user?.last_login_ip || "127.0.0.1"}</strong>
                   </p>
                   <button
                     type="button"
@@ -3302,30 +3478,32 @@ export function AdminDashboardClient() {
                       notify("All other device tokens revoked!");
                       if (token) loadDashboard(token);
                     }}
-                    className="cursor-pointer rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-500/20"
+                    className="cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
                   >
                     Revoke All Other Device Sessions
                   </button>
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-border bg-card p-6 lg:col-span-7">
-                <h2 className="mb-4 text-base font-extrabold text-foreground">
-                  Immutable Admin & Security Audit Log (PostgreSQL)
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-7">
+                <h2 className="mb-4 text-base font-bold text-slate-900 dark:text-white">
+                  Immutable Admin &amp; Security Audit Log (PostgreSQL 18)
                 </h2>
-                <div className="max-h-[540px] space-y-2 overflow-y-auto">
+                <div className="max-h-[540px] space-y-2 overflow-y-auto pr-1">
                   {data?.audit_logs.map((log) => (
                     <div
                       key={log.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-[#f8f9fb] px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/50"
                     >
                       <div>
-                        <span className="font-mono font-bold text-primary">{log.action}</span>
-                        <span className="ml-2 text-muted-foreground">
+                        <span className="font-mono font-bold text-blue-600 dark:text-blue-400">
+                          {log.action}
+                        </span>
+                        <span className="ml-2 text-slate-500">
                           by {log.user_email || "system"} {log.entity_type ? `• ${log.entity_type}` : ""}
                         </span>
                       </div>
-                      <span className="font-mono text-[11px] text-muted-foreground">
+                      <span className="font-mono text-[11px] text-slate-400 tabular-nums">
                         {log.ip_address} • {new Date(log.created_at).toLocaleString()}
                       </span>
                     </div>
