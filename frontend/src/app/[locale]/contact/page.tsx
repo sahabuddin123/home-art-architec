@@ -4,7 +4,12 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { UI_DICTIONARY } from "@/data/siteData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import {
+  buildPageAlternates,
+  buildSeoKeywords,
+  buildUnifiedJsonLd,
+  formatSeoDescription,
+} from "@/lib/seo";
 import { LeadConsultationForm } from "@/components/sections/LeadConsultationForm";
 
 export async function generateMetadata({
@@ -14,29 +19,26 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: raw } = await params;
   const locale: Locale = isValidLocale(raw) ? raw : "bn";
-  const baseUrl = getSiteUrl();
 
-  const title =
-    locale === "bn"
-      ? "যোগাযোগ ও চৌমুহনী অফিস ঠিকানা (পৌর বিপনী বিতান, ৩য় তলা)"
-      : "Contact Chowmuhani Civil Engineer & Architect Office — Paura Bipani Bitan";
+  const title = {
+    absolute:
+      locale === "bn"
+        ? "যোগাযোগ ও চৌমুহনী অফিস ঠিকানা | হোম আর্ট আর্কিটেক্টস্"
+        : "Contact Chowmuhani Engineer Office | Home Art Architects",
+  };
 
-  const description =
+  const description = formatSeoDescription(
     locale === "bn"
-      ? "পৌর বিপনী বিতান (৩য় তলা), ডি.বি রোড, চৌমুহনী, নোয়াখালী। কল করুন: 01622-017355 অথবা WhatsApp: 01835-172277।"
-      : "Visit Home Art Architects at Paura Bipani Bitan (3rd Floor), D.B. Road, Chowmuhani, Begumganj, Noakhali. Call 01622-017355 or WhatsApp 01835-172277.";
+      ? "হোম আর্ট আর্কিটেক্টস্ — পৌর বিপনী বিতান (৩য় তলা), ডি.বি রোড, চৌমুহনী, বেগমগঞ্জ, নোয়াখালী। কল করুন: +880 1622-017355 অথবা WhatsApp: +880 1835-172277।"
+      : "Visit Home Art Architects at Paura Bipani Bitan, 3rd Floor, D.B. Road, Chowmuhani, Begumganj, Noakhali-3821. Call +880 1622-017355 or WhatsApp +880 1835-172277.",
+    locale
+  );
 
   return {
     title,
     description,
     keywords: buildSeoKeywords({ locale, focus: "contact" }),
-    alternates: {
-      canonical: `${baseUrl}/${locale}/contact`,
-      languages: {
-        "bn-BD": `${baseUrl}/bn/contact`,
-        "en-US": `${baseUrl}/en/contact`,
-      },
-    },
+    alternates: buildPageAlternates(locale, "/contact"),
   };
 }
 

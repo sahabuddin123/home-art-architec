@@ -142,6 +142,7 @@ interface FullDashboardPayload {
     gtmId: string;
     ga4Id: string;
     fbPixelId: string;
+    googleSiteVerification?: string;
     capiEnabled: boolean;
     hasMetaToken: boolean;
   };
@@ -183,6 +184,7 @@ export function AdminDashboardClient() {
   const [gtmId, setGtmId] = useState("");
   const [ga4Id, setGa4Id] = useState("");
   const [fbPixelId, setFbPixelId] = useState("");
+  const [googleSiteVerification, setGoogleSiteVerification] = useState("");
   const [metaCapiToken, setMetaCapiToken] = useState("");
   const [capiEnabled, setCapiEnabled] = useState(true);
 
@@ -367,6 +369,7 @@ export function AdminDashboardClient() {
       setGtmId(json.tracking.gtmId || "");
       setGa4Id(json.tracking.ga4Id || "");
       setFbPixelId(json.tracking.fbPixelId || "");
+      setGoogleSiteVerification(json.tracking.googleSiteVerification || "");
       setCapiEnabled(json.tracking.capiEnabled);
 
       setSecForm((prev) => ({
@@ -3325,6 +3328,7 @@ export function AdminDashboardClient() {
                     gtmId,
                     ga4Id,
                     fbPixelId,
+                    googleSiteVerification,
                     metaCapiToken: metaCapiToken || undefined,
                     capiEnabled,
                   });
@@ -3361,14 +3365,28 @@ export function AdminDashboardClient() {
                     />
                   </div>
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold">Facebook / Meta Pixel ID</label>
-                  <input
-                    type="text"
-                    value={fbPixelId}
-                    onChange={(e) => setFbPixelId(e.target.value)}
-                    className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm"
-                  />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold">Facebook / Meta Pixel ID</label>
+                    <input
+                      type="text"
+                      value={fbPixelId}
+                      onChange={(e) => setFbPixelId(e.target.value)}
+                      className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold">
+                      Google Search Console Verification (Optional Meta Tag / Token)
+                    </label>
+                    <input
+                      type="text"
+                      value={googleSiteVerification}
+                      onChange={(e) => setGoogleSiteVerification(e.target.value)}
+                      placeholder="Paste verification code or <meta name='google-site-verification' ...>"
+                      className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm"
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold">

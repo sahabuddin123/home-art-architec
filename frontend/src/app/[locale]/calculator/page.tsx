@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { UI_DICTIONARY } from "@/data/siteData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import {
+  buildPageAlternates,
+  buildSeoKeywords,
+  buildUnifiedJsonLd,
+  formatSeoDescription,
+} from "@/lib/seo";
 import { CostEstimator } from "@/components/sections/CostEstimator";
 
 export async function generateMetadata({
@@ -12,29 +17,26 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: raw } = await params;
   const locale: Locale = isValidLocale(raw) ? raw : "bn";
-  const baseUrl = getSiteUrl();
 
-  const title =
-    locale === "bn"
-      ? "বাড়ি নির্মাণের খরচ ও রড-সিমেন্ট ক্যালকুলেটর (শতক/কাঠা/বর্গফুট)"
-      : "Bangladesh House Building Cost & BOQ Material Calculator (2026)";
+  const title = {
+    absolute:
+      locale === "bn"
+        ? "বাড়ি নির্মাণের খরচ ও মালামাল ক্যালকুলেটর | হোম আর্ট"
+        : "House Building Cost & BOQ Calculator BD | Home Art",
+  };
 
-  const description =
+  const description = formatSeoDescription(
     locale === "bn"
-      ? "প্রতি তলার বর্গফুট ও তলার সংখ্যা দিয়ে রড, সিমেন্ট, ইট ও মোট বাড়ি নির্মাণের আনুমানিক বাজেট হিসাব করুন।"
-      : "Interactive Bangladesh RCC building cost and BOQ material calculator for residential apartments, duplexes, and commercial buildings.";
+      ? "প্রতি তলার বর্গফুট, শতক বা কাঠার মাপ দিয়ে রড, সিমেন্ট, ইট, বালি ও মোট বাড়ি নির্মাণের আনুমানিক বাজেট হিসাব করুন — হোম আর্ট আর্কিটেক্টস্, চৌমুহনী।"
+      : "Calculate RCC house construction budget, steel rebar tonnage, cement bags, bricks & sand in Sq.Ft, Decimal or Katha with Home Art Architects Noakhali.",
+    locale
+  );
 
   return {
     title,
     description,
     keywords: buildSeoKeywords({ locale, focus: "calculator" }),
-    alternates: {
-      canonical: `${baseUrl}/${locale}/calculator`,
-      languages: {
-        "bn-BD": `${baseUrl}/bn/calculator`,
-        "en-US": `${baseUrl}/en/calculator`,
-      },
-    },
+    alternates: buildPageAlternates(locale, "/calculator"),
   };
 }
 

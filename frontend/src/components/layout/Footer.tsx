@@ -71,6 +71,11 @@ export function Footer({
                 </Link>
               </li>
               <li>
+                <Link href={`/${locale}/areas`} className="transition-colors hover:text-white">
+                  {locale === "bn" ? "সেবা অঞ্চল (১০+ শহর)" : "Service Areas (10+ Towns)"}
+                </Link>
+              </li>
+              <li>
                 <Link href={`/${locale}/about`} className="transition-colors hover:text-white">
                   {t.nav.about}
                 </Link>

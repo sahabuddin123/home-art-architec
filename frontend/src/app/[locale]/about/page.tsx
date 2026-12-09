@@ -6,7 +6,12 @@ import { OfficeAndHandoverShowcase } from "@/components/sections/OfficeAndHandov
 import { UI_DICTIONARY } from "@/data/siteData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import {
+  buildPageAlternates,
+  buildSeoKeywords,
+  buildUnifiedJsonLd,
+  formatSeoDescription,
+} from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -15,29 +20,26 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: raw } = await params;
   const locale: Locale = isValidLocale(raw) ? raw : "bn";
-  const baseUrl = getSiteUrl();
 
-  const title =
-    locale === "bn"
-      ? "ইঞ্জিঃ রেজাউল হক (IDEB #57239) — সিভিল ইঞ্জিনিয়ার ও আর্কিটেক্ট, চৌমুহনী"
-      : "Engr. Rezaul Hoque (IDEB #57239) — Civil Engineer & Architect in Chowmuhani, Noakhali";
+  const title = {
+    absolute:
+      locale === "bn"
+        ? "ইঞ্জিঃ রেজাউল হক (IDEB #57239) — চৌমুহনী | হোম আর্ট"
+        : "Engr. Rezaul Hoque (IDEB #57239) | Home Art Architects",
+  };
 
-  const description =
+  const description = formatSeoDescription(
     locale === "bn"
-      ? "চৌমুহনী পৌর বিপনী বিতানের ৩য় তলায় অবস্থিত হোম আর্ট আর্কিটেক্টস্ এবং ব্যবস্থাপনা পরিচালক ইঞ্জিঃ রেজাউল হকের প্রকৌশল পরিচিতি।"
-      : "Learn about Home Art Architects in Chowmuhani, Noakhali and Managing Director Engr. Rezaul Hoque (B.Eng Civil, D.Arch, IDEB #57239).";
+      ? "চৌমুহনী পৌর বিপনী বিতানের ৩য় তলায় অবস্থিত হোম আর্ট আর্কিটেক্টস্ এবং ব্যবস্থাপনা পরিচালক ইঞ্জিঃ রেজাউল হকের (IDEB #57239) স্থাপত্য ও সিভিল ইঞ্জিনিয়ারিং পরিচিতি।"
+      : "Meet Engr. Rezaul Hoque (B.Eng Civil, D.Arch, IDEB #57239), Managing Director of Home Art Architects at Paura Bipani Bitan, Chowmuhani, Noakhali.",
+    locale
+  );
 
   return {
     title,
     description,
     keywords: buildSeoKeywords({ locale, focus: "about" }),
-    alternates: {
-      canonical: `${baseUrl}/${locale}/about`,
-      languages: {
-        "bn-BD": `${baseUrl}/bn/about`,
-        "en-US": `${baseUrl}/en/about`,
-      },
-    },
+    alternates: buildPageAlternates(locale, "/about"),
   };
 }
 
@@ -48,13 +50,14 @@ export default async function AboutPage({
 }) {
   const { locale: raw } = await params;
   const locale: Locale = isValidLocale(raw) ? raw : "bn";
-  const { settings, services, uiContent } = await fetchSiteBootstrap();
+  const { settings, services, uiContent, testimonials } = await fetchSiteBootstrap();
   const t = UI_DICTIONARY[locale];
 
   const jsonLd = buildUnifiedJsonLd({
     locale,
     settings,
     services,
+    testimonials,
     pagePath: "/about",
     pageTitle: t.nav.about,
     breadcrumbs: [

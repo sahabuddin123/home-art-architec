@@ -1,3 +1,4 @@
+import type { TestimonialItem } from "@/data/extendedData";
 import type { FaqItem, ProjectItem, ServiceItem, SiteSettings } from "@/data/siteData";
 import type { Locale } from "@/lib/i18n";
 
@@ -5,6 +6,75 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://homeartarchitects.
 
 export function getSiteUrl(): string {
   return SITE_URL.replace(/\/$/, "");
+}
+
+/**
+ * Formats page <title> to stay within the optimal 50–60 character SERP window
+ * in the page's own language (/bn Bengali, /en English) without duplicate suffixes.
+ */
+export function formatSeoTitle(primary: string, locale: Locale): { absolute: string } {
+  const clean = primary.replace(/\s+/g, " ").trim();
+  const brandFull = locale === "bn" ? "হোম আর্ট আর্কিটেক্টস্" : "Home Art Architects";
+  const brandShort = locale === "bn" ? "হোম আর্ট" : "Home Art";
+  const hasBrand = /home art|হোম আর্ট/i.test(clean);
+
+  const trimWords = (str: string, maxLen: number): string => {
+    if (str.length <= maxLen) return str;
+    const sliced = str.slice(0, maxLen);
+    const lastSpace = sliced.lastIndexOf(" ");
+    return (lastSpace > maxLen * 0.6 ? sliced.slice(0, lastSpace) : sliced).replace(/[\s,—–\-|:]+$/, "");
+  };
+
+  if (hasBrand) {
+    return { absolute: trimWords(clean, 60) };
+  }
+  if (clean.length + 3 + brandFull.length <= 60) {
+    return { absolute: `${clean} | ${brandFull}` };
+  }
+  if (clean.length + 3 + brandShort.length <= 60) {
+    return { absolute: `${clean} | ${brandShort}` };
+  }
+  const maxPrimary = 60 - 3 - brandShort.length;
+  return { absolute: `${trimWords(clean, maxPrimary)} | ${brandShort}` };
+}
+
+/**
+ * Formats <meta name="description"> to hit the 140–160 character SEO sweet spot
+ * in the page's own language using only verified firm credentials.
+ */
+export function formatSeoDescription(raw: string, locale: Locale): string {
+  const clean = raw.replace(/\s+/g, " ").trim();
+  const suffix =
+    locale === "bn"
+      ? " চৌমুহনী, নোয়াখালী — হোম আর্ট আর্কিটেক্টস্ (ইঞ্জিঃ রেজাউল হক, IDEB #57239, কল: 01622-017355)।"
+      : " Consult Home Art Architects (Engr. Rezaul Hoque, IDEB #57239) in Chowmuhani, Noakhali — +880 1622-017355.";
+
+  const combined = clean.length < 140 ? `${clean.replace(/[।.]+$/, "")}.${suffix}` : clean;
+
+  if (combined.length <= 160) {
+    return combined;
+  }
+
+  const sliced = combined.slice(0, 158);
+  const lastSpace = sliced.lastIndexOf(" ");
+  const trimmed = (lastSpace > 115 ? sliced.slice(0, lastSpace) : sliced).replace(/[\s,;—–\-|:]+$/, "");
+  const endPunct = locale === "bn" ? "।" : ".";
+  return /[।.!?]$/.test(trimmed) ? trimmed : `${trimmed}${endPunct}`;
+}
+
+/**
+ * Builds canonical + hreflang alternates (bn-BD, en-US, x-default) for any route.
+ */
+export function buildPageAlternates(locale: Locale, routePath = "") {
+  const baseUrl = getSiteUrl();
+  return {
+    canonical: `${baseUrl}/${locale}${routePath}`,
+    languages: {
+      "bn-BD": `${baseUrl}/bn${routePath}`,
+      "en-US": `${baseUrl}/en${routePath}`,
+      "x-default": `${baseUrl}/bn${routePath}`,
+    },
+  };
 }
 
 /**
@@ -196,11 +266,12 @@ export function buildUnifiedJsonLd(params: {
   services: ServiceItem[];
   projects?: ProjectItem[];
   faqs?: FaqItem[];
+  testimonials?: TestimonialItem[];
   pagePath?: string;
   pageTitle?: string;
   breadcrumbs?: Array<{ name: string; path: string }>;
 }) {
-  const { locale, settings, services, projects, faqs, pagePath = "", breadcrumbs } = params;
+  const { locale, settings, services, projects, faqs, testimonials, pagePath = "", breadcrumbs } = params;
   const baseUrl = getSiteUrl();
   const pageUrl = `${baseUrl}/${locale}${pagePath}`;
   const keywordString = buildSeoKeywords({
@@ -210,47 +281,46 @@ export function buildUnifiedJsonLd(params: {
     .slice(0, 45)
     .join(", ");
 
-  const graph: Array<Record<string, unknown>> = [
-    {
-      "@type": ["LocalBusiness", "ProfessionalService", "GeneralContractor"],
-      "@id": `${baseUrl}/#organization`,
-      name: "Home Art Architects",
-      alternateName: [
-        "হোম আর্ট আর্কিটেক্টস্",
-        "Home Art Architect's & Engineering",
-        "Home Art Architects Chowmuhani",
-        "Home Art Architects Chowmuhuni",
-        "Chowmuhani Civil Engineer & Architect Office",
-      ],
-      additionalType: [
-        "https://schema.org/Architect",
-        "https://www.wikidata.org/wiki/Q13582652",
-      ],
-      slogan: "Today's work, Tomorrow's Heritage",
-      description:
-        locale === "bn"
-          ? "ইঞ্জিঃ রেজাউল হকের (IDEB #57239) নেতৃত্বে চৌমুহনী ও নোয়াখালীর শীর্ষস্থানীয় বিল্ডিং ডিজাইন, আর্কিটেকচারাল ও BNBC স্ট্রাকচারাল ইঞ্জিনিয়ারিং, ৩ডি ডিজাইন, সয়েল টেস্ট, ডিজিটাল সার্ভে এবং পৌরসভা/সিডিএ প্ল্যান অনুমোদন প্রতিষ্ঠান।"
-          : "Premier Civil Engineering & Architectural Consultancy in Chowmuhani (Chowmuhuni), Begumganj, Noakhali led by Engr. Rezaul Hoque (B.Eng Civil, D.Arch, IDEB #57239). Specializing in BNBC structural design, 3D duplex & apartment plans, SPT soil testing, digital land survey, and Paurashava/CDA approvals.",
-      keywords: keywordString,
-      url: baseUrl,
-      logo: `${baseUrl}/images/brand/logo-fb.jpg`,
-      image: [
-        `${baseUrl}/images/office/office-desk-logo.jpg`,
-        `${baseUrl}/images/projects/proj-duplex-1.jpg`,
-        `${baseUrl}/images/projects/completed-villa-front.jpg`,
-        `${baseUrl}/images/brand/founder-rezaul.jpg`,
-      ],
-      telephone: "+8801622017355",
-      email: settings.contact.emailOfficial,
-      priceRange: "$$",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "Paura Bipani Bitan (3rd Floor, West Staircase), D.B. Road, Chowmuhani",
-        addressLocality: "Chowmuhani, Begumganj",
-        addressRegion: "Noakhali",
-        postalCode: settings.contact.geo.postalCode,
-        addressCountry: "BD",
-      },
+  const localBusinessNode: Record<string, unknown> = {
+    "@type": ["LocalBusiness", "ProfessionalService", "GeneralContractor"],
+    "@id": `${baseUrl}/#organization`,
+    name: "Home Art Architects",
+    alternateName: [
+      "হোম আর্ট আর্কিটেক্টস্",
+      "Home Art Architect's & Engineering",
+      "Home Art Architects Chowmuhani",
+      "Home Art Architects Chowmuhuni",
+      "Chowmuhani Civil Engineer & Architect Office",
+    ],
+    additionalType: [
+      "https://schema.org/Architect",
+      "https://www.wikidata.org/wiki/Q13582652",
+    ],
+    slogan: "Today's work, Tomorrow's Heritage",
+    description:
+      locale === "bn"
+        ? "ইঞ্জিঃ রেজাউল হকের (IDEB #57239) নেতৃত্বে চৌমুহনী ও নোয়াখালীর শীর্ষস্থানীয় বিল্ডিং ডিজাইন, আর্কিটেকচারাল ও BNBC স্ট্রাকচারাল ইঞ্জিনিয়ারিং, ৩ডি ডিজাইন, সয়েল টেস্ট, ডিজিটাল সার্ভে এবং পৌরসভা/সিডিএ প্ল্যান অনুমোদন প্রতিষ্ঠান।"
+        : "Premier Civil Engineering & Architectural Consultancy in Chowmuhani (Chowmuhuni), Begumganj, Noakhali led by Engr. Rezaul Hoque (B.Eng Civil, D.Arch, IDEB #57239). Specializing in BNBC structural design, 3D duplex & apartment plans, SPT soil testing, digital land survey, and Paurashava/CDA approvals.",
+    keywords: keywordString,
+    url: baseUrl,
+    logo: `${baseUrl}/images/brand/logo-fb.jpg`,
+    image: [
+      `${baseUrl}/images/office/office-desk-logo.jpg`,
+      `${baseUrl}/images/projects/proj-duplex-1.jpg`,
+      `${baseUrl}/images/projects/completed-villa-front.jpg`,
+      `${baseUrl}/images/brand/founder-rezaul.jpg`,
+    ],
+    telephone: "+880 1622-017355",
+    email: settings.contact.emailOfficial,
+    priceRange: "$$",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Paura Bipani Bitan, 3rd Floor, D.B. Road, Chowmuhani",
+      addressLocality: "Begumganj",
+      addressRegion: "Noakhali",
+      postalCode: settings.contact.geo.postalCode || "3821",
+      addressCountry: "BD",
+    },
       geo: {
         "@type": "GeoCoordinates",
         latitude: settings.contact.geo.latitude,
@@ -318,7 +388,38 @@ export function buildUnifiedJsonLd(params: {
           },
         })),
       },
-    },
+  };
+
+  if (testimonials && testimonials.length > 0) {
+    const validRatings = testimonials.map((tm) => Math.min(5, Math.max(1, Number(tm.rating) || 5)));
+    const avgRating = Number(
+      (validRatings.reduce((sum, r) => sum + r, 0) / validRatings.length).toFixed(1)
+    );
+    localBusinessNode.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: avgRating,
+      bestRating: 5,
+      worstRating: 1,
+      reviewCount: testimonials.length,
+    };
+    localBusinessNode.review = testimonials.map((tm) => ({
+      "@type": "Review",
+      author: {
+        "@type": "Person",
+        name: tm.clientName[locale] || tm.clientName.en,
+      },
+      reviewRating: {
+        "@type": "Rating",
+        ratingValue: Math.min(5, Math.max(1, Number(tm.rating) || 5)),
+        bestRating: 5,
+      },
+      name: tm.projectType?.[locale] || tm.projectType?.en || "Engineering & Architectural Review",
+      reviewBody: tm.quote[locale] || tm.quote.en,
+    }));
+  }
+
+  const graph: Array<Record<string, unknown>> = [
+    localBusinessNode,
     {
       "@type": "Person",
       "@id": `${baseUrl}/#founder`,

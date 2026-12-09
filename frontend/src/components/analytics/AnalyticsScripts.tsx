@@ -2,7 +2,7 @@
 
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef } from "react";
 
 interface TrackingProps {
   gtmId?: string;
@@ -13,9 +13,15 @@ interface TrackingProps {
 function RouteChangeTracker({ ga4Id, fbPixelId }: TrackingProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const isInitialLoad = useRef(true);
 
   useEffect(() => {
     if (!pathname || typeof window === "undefined") return;
+    if (isInitialLoad.current) {
+      isInitialLoad.current = false;
+      return;
+    }
+
     const url = pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : "");
 
     window.dataLayer = window.dataLayer || [];
@@ -37,56 +43,16 @@ function RouteChangeTracker({ ga4Id, fbPixelId }: TrackingProps) {
   return null;
 }
 
-export function AnalyticsScripts({ gtmId, ga4Id, fbPixelId }: TrackingProps) {
-  const cleanGtm = gtmId?.trim();
+export function AnalyticsScripts({ ga4Id, fbPixelId }: TrackingProps) {
   const cleanGa4 = ga4Id?.trim();
   const cleanFb = fbPixelId?.trim();
 
   return (
     <>
-      {cleanGtm && (
-        <Script
-          id="gtm-base"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-              new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-              j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-              'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-              })(window,document,'script','dataLayer','${cleanGtm}');
-            `,
-          }}
-        />
-      )}
-
-      {cleanGa4 && (
-        <>
-          <Script
-            id="ga4-src"
-            src={`https://www.googletagmanager.com/gtag/js?id=${cleanGa4}`}
-            strategy="afterInteractive"
-          />
-          <Script
-            id="ga4-init"
-            strategy="afterInteractive"
-            dangerouslySetInnerHTML={{
-              __html: `
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                window.gtag = gtag;
-                gtag('js', new Date());
-                gtag('config', '${cleanGa4}', { send_page_view: true });
-              `,
-            }}
-          />
-        </>
-      )}
-
       {cleanFb && (
         <Script
           id="fb-pixel-init"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `
               !function(f,b,e,v,n,t,s)

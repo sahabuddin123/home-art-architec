@@ -109,6 +109,7 @@ export interface SiteSettings {
     gtmId: string;
     ga4Id: string;
     fbPixelId: string;
+    googleSiteVerification?: string;
     capiEnabled: boolean;
   };
   stats: Array<{
@@ -234,9 +235,10 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     "সয়েল টেস্ট নোয়াখালী",
   ],
   tracking: {
-    gtmId: process.env.NEXT_PUBLIC_GTM_ID || "GTM-HOMEART",
-    ga4Id: process.env.NEXT_PUBLIC_GA4_ID || "G-HOMEARTBD1",
-    fbPixelId: process.env.NEXT_PUBLIC_FB_PIXEL_ID || "1221323978544869",
+    gtmId: process.env.NEXT_PUBLIC_GTM_ID || "GTM-KSSGCTRD",
+    ga4Id: process.env.NEXT_PUBLIC_GA4_ID || "G-7EYX6ENTQP",
+    fbPixelId: process.env.NEXT_PUBLIC_FB_PIXEL_ID || "1144574681718720",
+    googleSiteVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "",
     capiEnabled: true,
   },
   stats: [

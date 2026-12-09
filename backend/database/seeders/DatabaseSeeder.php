@@ -26,20 +26,21 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        SiteSetting::query()->updateOrCreate(
+        SiteSetting::query()->firstOrCreate(
             ['key' => 'tracking'],
             [
                 'value' => [
-                    'gtmId' => env('GTM_ID', 'GTM-HOMEART'),
-                    'ga4Id' => env('GA4_ID', 'G-HOMEARTBD1'),
-                    'fbPixelId' => env('META_PIXEL_ID', '1221323978544869'),
+                    'gtmId' => env('GTM_ID', 'GTM-KSSGCTRD'),
+                    'ga4Id' => env('GA4_ID', 'G-7EYX6ENTQP'),
+                    'fbPixelId' => env('META_PIXEL_ID', '1144574681718720'),
+                    'googleSiteVerification' => env('GOOGLE_SITE_VERIFICATION', ''),
                     'capiEnabled' => true,
                     'metaCapiToken' => env('META_CAPI_ACCESS_TOKEN', null),
                 ],
             ]
         );
 
-        SiteSetting::query()->updateOrCreate(
+        SiteSetting::query()->firstOrCreate(
             ['key' => 'general'],
             [
                 'value' => [
@@ -145,7 +146,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        SiteSetting::query()->updateOrCreate(
+        SiteSetting::query()->firstOrCreate(
             ['key' => 'ui_content'],
             [
                 'value' => [
@@ -277,7 +278,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        SiteSetting::query()->updateOrCreate(
+        SiteSetting::query()->firstOrCreate(
             ['key' => 'calculator_rates'],
             [
                 'value' => [
@@ -298,7 +299,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        SiteSetting::query()->updateOrCreate(
+        SiteSetting::query()->firstOrCreate(
             ['key' => 'workflow'],
             [
                 'value' => [

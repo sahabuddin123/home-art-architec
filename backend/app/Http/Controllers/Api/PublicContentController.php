@@ -76,6 +76,7 @@ class PublicContentController extends Controller
                     'gtmId' => $trackingRaw['gtmId'] ?? '',
                     'ga4Id' => $trackingRaw['ga4Id'] ?? '',
                     'fbPixelId' => $trackingRaw['fbPixelId'] ?? '',
+                    'googleSiteVerification' => $trackingRaw['googleSiteVerification'] ?? '',
                     'capiEnabled' => (bool) ($trackingRaw['capiEnabled'] ?? true),
                 ],
                 'services' => $services,

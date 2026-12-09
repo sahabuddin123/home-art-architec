@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { UI_DICTIONARY } from "@/data/siteData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import {
+  buildPageAlternates,
+  buildSeoKeywords,
+  buildUnifiedJsonLd,
+  formatSeoDescription,
+} from "@/lib/seo";
 import { ProjectPortfolioGrid } from "@/components/sections/ProjectPortfolioGrid";
 
 export async function generateMetadata({
@@ -12,29 +17,26 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: raw } = await params;
   const locale: Locale = isValidLocale(raw) ? raw : "bn";
-  const baseUrl = getSiteUrl();
 
-  const title =
-    locale === "bn"
-      ? "প্রজেক্ট পোর্টফোলিও, ডুপ্লেক্স ও বিল্ডিং ডিজাইন গ্যালারি — চৌমুহনী, নোয়াখালী"
-      : "Building Design Portfolio, Duplexes & Site Supervision in Noakhali";
+  const title = {
+    absolute:
+      locale === "bn"
+        ? "ডুপ্লেক্স ও বিল্ডিং ডিজাইন পোর্টফোলিও — নোয়াখালী | হোম আর্ট"
+        : "3D Duplex & Building Design Portfolio | Home Art",
+  };
 
-  const description =
+  const description = formatSeoDescription(
     locale === "bn"
       ? "নোয়াখালী, চৌমুহনী, ফেনী ও লক্ষ্মীপুরে হোম আর্ট আর্কিটেক্টস্-এর ডিজাইনকৃত আবাসিক ভবন, ডুপ্লেক্স, সয়েল টেস্ট ও ৩৬,০০০ বর্গফুট সুপার মার্কেট সুপারভিশন প্রজেক্ট।"
-      : "Explore real 3D architectural renders, multi-storey apartments, duplexes, SPT soil tests, and 36,000 sq.ft commercial construction supervision projects across Greater Noakhali and Feni.";
+      : "Explore real 3D building renders, apartments, duplexes, SPT soil tests & 36,000 sq.ft commercial supervision case studies across Noakhali, Chowmuhani & Feni.",
+    locale
+  );
 
   return {
     title,
     description,
     keywords: buildSeoKeywords({ locale, focus: "projects" }),
-    alternates: {
-      canonical: `${baseUrl}/${locale}/projects`,
-      languages: {
-        "bn-BD": `${baseUrl}/bn/projects`,
-        "en-US": `${baseUrl}/en/projects`,
-      },
-    },
+    alternates: buildPageAlternates(locale, "/projects"),
   };
 }
 

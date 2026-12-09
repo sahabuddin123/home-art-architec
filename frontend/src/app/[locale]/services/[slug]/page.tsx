@@ -6,18 +6,75 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
   ClipboardCheck,
   Clock,
   FileText,
+  HelpCircle,
   MessageCircle,
   ShieldCheck,
 } from "lucide-react";
-import { SERVICES_DATA } from "@/data/siteData";
+import { SERVICES_DATA, type ServiceItem, type SiteSettings } from "@/data/siteData";
 import { fetchServiceBySlug, fetchSiteBootstrap } from "@/lib/api";
 import { i18nConfig, isValidLocale, type Locale } from "@/lib/i18n";
-import { buildSeoKeywords, getSiteUrl } from "@/lib/seo";
+import {
+  buildPageAlternates,
+  buildSeoKeywords,
+  formatSeoDescription,
+  formatSeoTitle,
+  getSiteUrl,
+} from "@/lib/seo";
+import { BreadcrumbNav } from "@/components/ui/BreadcrumbNav";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 import { LeadConsultationForm } from "@/components/sections/LeadConsultationForm";
+
+function buildServiceDirectQas(
+  service: ServiceItem,
+  settings: SiteSettings,
+  docs: string[],
+  locale: Locale
+): Array<{ question: string; answer: string }> {
+  const timeline = service.estimatedTimeline[locale];
+  const rateNote = service.startingRate?.[locale];
+  const deliverablesList = service.deliverables[locale].slice(0, 4).join(", ");
+  const docsList = docs.join(", ");
+
+  if (locale === "bn") {
+    return [
+      {
+        question: `চৌমুহনী ও নোয়াখালীতে “${service.title.bn}” সেবার খরচ ও ফি কীভাবে নির্ধারণ করা হয়?`,
+        answer: rateNote
+          ? `হোম আর্ট আর্কিটেক্টস্-এ এই সেবার ফি কাঠামো হলো: ${rateNote}। জমির অবস্থান, ভবনের তলা ও মোট বর্গফুটের ওপর ভিত্তি করে ইঞ্জিঃ রেজাউল হক (IDEB #${settings.founder.idebNo}) লিখিত কোটেশন প্রদান করেন। তাৎক্ষণিক জানতে কল করুন +880 1622-017355 অথবা WhatsApp +880 1835-172277।`
+          : `এই সেবার ফি জমির অবস্থান (চৌমুহনী, মাইজদী, ফেনী বা লক্ষ্মীপুর), কাজের পরিধি ও ভবনের তলার সংখ্যার ওপর নির্ভর করে নির্ধারিত হয়। হোম আর্ট আর্কিটেক্টস্-এ ২ডি প্ল্যান ও পৌর অনুমোদন প্যাকেজ প্রতি বর্গফুট ১২–১৮ টাকা এবং পূর্ণাঙ্গ ৩ডি + BNBC স্ট্রাকচারাল প্যাকেজ ২৫–৩৫ টাকা; সাইট টেস্ট বা বিশেষায়িত কাজের সঠিক কোটেশনের জন্য +880 1622-017355 নম্বরে যোগাযোগ করুন।`,
+      },
+      {
+        question: `“${service.title.bn}” সম্পন্ন হতে কত দিন সময় লাগে এবং কী কী ডেলিভারেবল পাওয়া যায়?`,
+        answer: `সাধারণত ${timeline} সময়ের মধ্যে কাজটি সম্পন্ন ও হস্তান্তর করা হয়। এর আওতায় আপনি পাবেন: ${deliverablesList} — যা প্রিন্টেড বুকলেট এবং ডিজিটাল PDF/AutoCAD ফরম্যাটে প্রদান করা হয়।`,
+      },
+      {
+        question: `এই সেবা শুরু করতে কী কী কাগজপত্র প্রয়োজন হয়?`,
+        answer: `কাজ শুরু করার জন্য সাধারণত প্রয়োজন হয়: ${docsList}। আপনার কাছে ডিজিটাল সার্ভে ম্যাপ বা সয়েল রিপোর্ট না থাকলে আমাদের চৌমুহনী অফিসের প্রকৌশল টিম সরাসরি সরেজমিনে গিয়ে তা প্রস্তুত করে দেয়।`,
+      },
+    ];
+  }
+
+  return [
+    {
+      question: `How is the fee calculated for ${service.title.en} in Chowmuhani and Noakhali?`,
+      answer: rateNote
+        ? `At Home Art Architects, the fee structure for ${service.title.en} is ${rateNote}. Exact quotation is confirmed after reviewing your plot location, floor count, and scope with Engr. Rezaul Hoque (IDEB #${settings.founder.idebNo}). Call +880 1622-017355 or WhatsApp +880 1835-172277 for a written quote.`
+        : `Fees for ${service.title.en} depend on site location (Chowmuhani, Maijdee, Feni, Lakshmipur, or Cumilla), technical scope, and building storeys. Standard 2D approval plans start at BDT 12–18/sq.ft and complete 3D + BNBC structural suites are BDT 25–35/sq.ft, while field testing and specialized works are quoted after plot review (+880 1622-017355).`,
+    },
+    {
+      question: `How long does ${service.title.en} take and what deliverables are included?`,
+      answer: `Typical turnaround time is ${timeline}. Deliverables include ${deliverablesList}, provided both as a bound printed engineering booklet from our Chowmuhani office and digital PDF/CAD files for local or NRB landowners.`,
+    },
+    {
+      question: `What documents are required to start ${service.title.en}?`,
+      answer: `To get started, bring or WhatsApp: ${docsList}. If you do not yet have a digital Total Station survey map or geotechnical soil report, our Chowmuhani field team conducts on-site measurements directly.`,
+    },
+  ];
+}
 
 export function generateStaticParams() {
   const params: Array<{ locale: string; slug: string }> = [];
@@ -48,23 +105,28 @@ export async function generateMetadata({
         ? "approval"
         : "services";
 
+  const titleObj = formatSeoTitle(
+    locale === "bn"
+      ? `${service.title.bn} — চৌমুহনী, নোয়াখালী`
+      : `${service.title.en} in Chowmuhani, Noakhali`,
+    locale
+  );
+  const description = formatSeoDescription(service.fullDescription[locale], locale);
+
   return {
-    title:
-      locale === "bn"
-        ? `${service.title.bn} — চৌমুহনী, নোয়াখালী`
-        : `${service.title.en} in Chowmuhani, Noakhali`,
-    description: service.fullDescription[locale],
+    title: titleObj,
+    description,
     keywords: buildSeoKeywords({
       locale,
       focus,
       extra: [service.title.en, service.title.bn, `${service.title.en} Noakhali`, `${service.title.en} Chowmuhani`],
     }),
-    alternates: {
-      canonical: `${baseUrl}/${locale}/services/${service.slug}`,
-      languages: {
-        "bn-BD": `${baseUrl}/bn/services/${service.slug}`,
-        "en-US": `${baseUrl}/en/services/${service.slug}`,
-      },
+    alternates: buildPageAlternates(locale, `/services/${service.slug}`),
+    openGraph: {
+      title: titleObj.absolute,
+      description,
+      url: `${baseUrl}/${locale}/services/${service.slug}`,
+      images: service.image ? [{ url: `${baseUrl}${service.image}` }] : undefined,
     },
   };
 }
@@ -107,26 +169,72 @@ export default async function ServiceDetailPage({
 
   const steps = service.processSteps?.[locale]?.length ? service.processSteps[locale] : defaultSteps;
   const docs = service.requiredDocs?.[locale]?.length ? service.requiredDocs[locale] : defaultDocs;
+  const directQas = buildServiceDirectQas(service, settings, docs, locale);
+  const pageUrl = `${baseUrl}/${locale}/services/${service.slug}`;
 
   const serviceJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Service",
-    name: service.title[locale],
-    description: service.fullDescription[locale],
-    url: `${baseUrl}/${locale}/services/${service.slug}`,
-    provider: {
-      "@type": "LocalBusiness",
-      name: "Home Art Architects",
-      telephone: "+8801622017355",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "Paura Bipani Bitan (3rd Floor), D.B. Road, Chowmuhani",
-        addressLocality: "Begumganj",
-        addressRegion: "Noakhali",
-        addressCountry: "BD",
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": `${pageUrl}#service`,
+        name: service.title[locale],
+        description: service.fullDescription[locale],
+        url: pageUrl,
+        image: service.image ? `${baseUrl}${service.image}` : undefined,
+        provider: {
+          "@type": "LocalBusiness",
+          "@id": `${baseUrl}/#organization`,
+          name: "Home Art Architects",
+          telephone: "+880 1622-017355",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: "Paura Bipani Bitan, 3rd Floor, D.B. Road, Chowmuhani",
+            addressLocality: "Begumganj",
+            addressRegion: "Noakhali",
+            postalCode: "3821",
+            addressCountry: "BD",
+          },
+        },
+        areaServed: settings.serviceAreas.en,
       },
-    },
-    areaServed: settings.serviceAreas.en,
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumbs`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: locale === "bn" ? "হোম" : "Home",
+            item: `${baseUrl}/${locale}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: locale === "bn" ? "সেবাসমূহ" : "Services",
+            item: `${baseUrl}/${locale}/services`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: service.title[locale],
+            item: pageUrl,
+          },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        mainEntity: directQas.map((qa) => ({
+          "@type": "Question",
+          name: qa.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: qa.answer,
+          },
+        })),
+      },
+    ],
   };
 
   return (
@@ -138,6 +246,13 @@ export default async function ServiceDetailPage({
 
       <section className="border-b border-border bg-blueprint py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <BreadcrumbNav
+            items={[
+              { label: locale === "bn" ? "হোম" : "Home", href: `/${locale}` },
+              { label: locale === "bn" ? "সেবাসমূহ" : "Services", href: `/${locale}/services` },
+              { label: service.title[locale] },
+            ]}
+          />
           <Link
             href={`/${locale}/services`}
             className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-accent"
@@ -286,6 +401,38 @@ export default async function ServiceDetailPage({
                   ? "নোট: কোনো কাগজপত্র বা সার্ভে ম্যাপ না থাকলেও চিন্তার কারণ নেই—আমাদের চৌমুহনী অফিস টিম সরেজমিনে গিয়ে প্রস্তুত করে দেয়।"
                   : "Note: Missing a survey map or soil log? Our Chowmuhani field engineering crew handles on-site data collection directly."}
               </p>
+            </div>
+          </div>
+
+          {/* Direct AI & Client Q&A Section */}
+          <div data-aeo-faq="true" className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+            <div className="mb-5 flex items-center gap-2.5">
+              <HelpCircle className="h-5 w-5 text-primary" />
+              <h2 className="text-xl font-extrabold text-foreground sm:text-2xl">
+                {locale === "bn"
+                  ? `“${service.title.bn}” বিষয়ে সচরাচর জিজ্ঞাসিত প্রশ্ন ও উত্তর`
+                  : `Common Questions About ${service.title.en}`}
+              </h2>
+            </div>
+            <div className="space-y-3">
+              {directQas.map((qa, idx) => (
+                <details
+                  key={idx}
+                  open={idx === 0}
+                  className="group rounded-2xl border border-border bg-background p-4 open:border-primary/40 sm:p-5"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-foreground sm:text-[15px]">
+                    <span>{qa.question}</span>
+                    <ChevronDown
+                      className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <p className="mt-3 border-t border-border/70 pt-3 text-sm leading-relaxed text-muted-foreground">
+                    {qa.answer}
+                  </p>
+                </details>
+              ))}
             </div>
           </div>
 

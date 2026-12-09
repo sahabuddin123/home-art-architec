@@ -45,7 +45,6 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --font-sans: var(--font-body), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-heading), var(--font-bengali), serif;
 }
 
 html {

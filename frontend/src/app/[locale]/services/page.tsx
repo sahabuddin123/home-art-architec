@@ -5,7 +5,12 @@ import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
 import { UI_DICTIONARY } from "@/data/siteData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import {
+  buildPageAlternates,
+  buildSeoKeywords,
+  buildUnifiedJsonLd,
+  formatSeoDescription,
+} from "@/lib/seo";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 
 export async function generateMetadata({
@@ -15,29 +20,26 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: raw } = await params;
   const locale: Locale = isValidLocale(raw) ? raw : "bn";
-  const baseUrl = getSiteUrl();
 
-  const title =
-    locale === "bn"
-      ? "১৪টি বিল্ডিং ডিজাইন, সয়েল টেস্ট ও সিভিল ইঞ্জিনিয়ারিং সেবা — চৌমুহনী, নোয়াখালী"
-      : "14 Architectural, Structural, Soil Test & Plan Approval Services in Noakhali";
+  const title = {
+    absolute:
+      locale === "bn"
+        ? "১৪টি বিল্ডিং ডিজাইন ও ইঞ্জিনিয়ারিং সেবা | হোম আর্ট"
+        : "14 Building Design & Soil Test Services | Home Art",
+  };
 
-  const description =
+  const description = formatSeoDescription(
     locale === "bn"
-      ? "চৌমুহনী ও নোয়াখালীতে বিল্ডিং প্ল্যান, আর্কিটেকচারাল ও স্ট্রাকচারাল ডিজাইন, ৩ডি ভিউ, সয়েল টেস্ট, ডিজিটাল ল্যান্ড সার্ভে, রেট্রোফিটিং ও পৌরসভা/সিডিএ প্ল্যান অনুমোদন সেবা।"
-      : "Explore 14 civil engineering & architectural services in Chowmuhani (Chowmuhuni), Noakhali, Feni & Lakshmipur: 3D duplex design, BNBC structural plans, SPT soil test, Total Station survey & Paurashava/CDA approvals.";
+      ? "চৌমুহনী ও নোয়াখালীতে বিল্ডিং প্ল্যান, আর্কিটেকচারাল ও BNBC স্ট্রাকচারাল ডিজাইন, ৩ডি ভিউ, সয়েল টেস্ট, ডিজিটাল ল্যান্ড সার্ভে ও পৌরসভা/সিডিএ প্ল্যান অনুমোদন।"
+      : "Explore 14 civil engineering & architectural services in Chowmuhani, Noakhali: 3D house design, BNBC structural plans, SPT soil test, survey & approvals.",
+    locale
+  );
 
   return {
     title,
     description,
     keywords: buildSeoKeywords({ locale, focus: "services" }),
-    alternates: {
-      canonical: `${baseUrl}/${locale}/services`,
-      languages: {
-        "bn-BD": `${baseUrl}/bn/services`,
-        "en-US": `${baseUrl}/en/services`,
-      },
-    },
+    alternates: buildPageAlternates(locale, "/services"),
   };
 }
 

@@ -294,6 +294,7 @@ class AdminController extends Controller
                 'gtmId' => $tracking['gtmId'] ?? '',
                 'ga4Id' => $tracking['ga4Id'] ?? '',
                 'fbPixelId' => $tracking['fbPixelId'] ?? '',
+                'googleSiteVerification' => $tracking['googleSiteVerification'] ?? '',
                 'capiEnabled' => (bool) ($tracking['capiEnabled'] ?? true),
                 'hasMetaToken' => ! empty($tracking['metaCapiToken']),
             ],
@@ -347,16 +348,27 @@ class AdminController extends Controller
             'gtmId' => ['nullable', 'string', 'max:60'],
             'ga4Id' => ['nullable', 'string', 'max:60'],
             'fbPixelId' => ['nullable', 'string', 'max:60'],
+            'googleSiteVerification' => ['nullable', 'string', 'max:250'],
             'metaCapiToken' => ['nullable', 'string', 'max:500'],
             'capiEnabled' => ['nullable', 'boolean'],
         ]);
 
         $existing = SiteSetting::query()->where('key', 'tracking')->value('value') ?? [];
 
+        $rawVerification = array_key_exists('googleSiteVerification', $validated)
+            ? (string) ($validated['googleSiteVerification'] ?? '')
+            : (string) ($existing['googleSiteVerification'] ?? '');
+        if (preg_match('/content=["\']([^"\']+)["\']/i', $rawVerification, $matches)) {
+            $cleanVerification = trim($matches[1]);
+        } else {
+            $cleanVerification = trim(strip_tags($rawVerification));
+        }
+
         $merged = [
             'gtmId' => trim(strip_tags((string) ($validated['gtmId'] ?? $existing['gtmId'] ?? ''))),
             'ga4Id' => trim(strip_tags((string) ($validated['ga4Id'] ?? $existing['ga4Id'] ?? ''))),
             'fbPixelId' => trim(strip_tags((string) ($validated['fbPixelId'] ?? $existing['fbPixelId'] ?? ''))),
+            'googleSiteVerification' => $cleanVerification,
             'capiEnabled' => (bool) ($validated['capiEnabled'] ?? $existing['capiEnabled'] ?? true),
             'metaCapiToken' => ! empty($validated['metaCapiToken'])
                 ? trim($validated['metaCapiToken'])

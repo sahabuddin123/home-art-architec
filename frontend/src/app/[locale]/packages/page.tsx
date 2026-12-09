@@ -4,7 +4,12 @@ import { ArrowRight, CheckCircle2, Globe2, Sparkles } from "lucide-react";
 import { ENGINEERING_WORKFLOW } from "@/data/extendedData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import {
+  buildPageAlternates,
+  buildSeoKeywords,
+  buildUnifiedJsonLd,
+  formatSeoDescription,
+} from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -13,29 +18,26 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: raw } = await params;
   const locale: Locale = isValidLocale(raw) ? raw : "bn";
-  const baseUrl = getSiteUrl();
 
-  const title =
-    locale === "bn"
-      ? "বিল্ডিং ডিজাইন ফি ও ড্রয়িং প্যাকেজ — চৌমুহনী, নোয়াখালী"
-      : "Building Design Packages & Per-Sq.Ft Fees in Chowmuhani, Noakhali";
+  const title = {
+    absolute:
+      locale === "bn"
+        ? "বিল্ডিং ডিজাইন ফি ও ড্রয়িং প্যাকেজ — চৌমুহনী | হোম আর্ট"
+        : "Building Design Packages & Sq.Ft Fees | Home Art",
+  };
 
-  const description =
+  const description = formatSeoDescription(
     locale === "bn"
-      ? "২ডি প্ল্যান ও পৌরসভা অনুমোদন থেকে শুরু করে পূর্ণাঙ্গ আর্কিটেকচারাল, BNBC স্ট্রাকচারাল, ৪কে ৩ডি ভিউ, MEP ও প্রবাসী সুপারভিশন প্যাকেজ।"
-      : "Compare transparent per-sq.ft architectural, BNBC structural, 4K 3D visualization, municipal approval, and NRB turnkey supervision packages.";
+      ? "চৌমুহনী ও নোয়াখালীতে ২ডি প্ল্যান ও পৌরসভা অনুমোদন (৳১২–১৮/বর্গফুট) এবং পূর্ণাঙ্গ আর্কিটেকচারাল, BNBC স্ট্রাকচারাল, ৪কে ৩ডি ও প্রবাসী সুপারভিশন প্যাকেজ।"
+      : "Compare transparent per-sq.ft architectural (BDT 12–35/sq.ft), BNBC structural, 4K 3D visualization, municipal approval & NRB supervision packages in Noakhali.",
+    locale
+  );
 
   return {
     title,
     description,
     keywords: buildSeoKeywords({ locale, focus: "approval" }),
-    alternates: {
-      canonical: `${baseUrl}/${locale}/packages`,
-      languages: {
-        "bn-BD": `${baseUrl}/bn/packages`,
-        "en-US": `${baseUrl}/en/packages`,
-      },
-    },
+    alternates: buildPageAlternates(locale, "/packages"),
   };
 }
 

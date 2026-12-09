@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SERVICE_AREAS_DATA } from "@/data/serviceAreasData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { i18nConfig } from "@/lib/i18n";
 import { getSiteUrl } from "@/lib/seo";
@@ -13,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/projects",
     "/calculator",
     "/insights",
+    "/areas",
     "/about",
     "/contact",
   ];
@@ -32,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           languages: {
             "bn-BD": `${baseUrl}/bn${route}`,
             "en-US": `${baseUrl}/en${route}`,
+            "x-default": `${baseUrl}/bn${route}`,
           },
         },
       });
@@ -49,6 +52,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           languages: {
             "bn-BD": `${baseUrl}/bn/services/${srv.slug}`,
             "en-US": `${baseUrl}/en/services/${srv.slug}`,
+            "x-default": `${baseUrl}/bn/services/${srv.slug}`,
+          },
+        },
+      });
+    }
+  }
+
+  for (const area of SERVICE_AREAS_DATA) {
+    for (const locale of i18nConfig.locales) {
+      entries.push({
+        url: `${baseUrl}/${locale}/areas/${area.slug}`,
+        lastModified: now,
+        changeFrequency: "monthly",
+        priority: 0.83,
+        alternates: {
+          languages: {
+            "bn-BD": `${baseUrl}/bn/areas/${area.slug}`,
+            "en-US": `${baseUrl}/en/areas/${area.slug}`,
+            "x-default": `${baseUrl}/bn/areas/${area.slug}`,
           },
         },
       });
@@ -66,6 +88,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           languages: {
             "bn-BD": `${baseUrl}/bn/projects/${project.slug}`,
             "en-US": `${baseUrl}/en/projects/${project.slug}`,
+            "x-default": `${baseUrl}/bn/projects/${project.slug}`,
           },
         },
       });
@@ -83,6 +106,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           languages: {
             "bn-BD": `${baseUrl}/bn/insights/${art.slug}`,
             "en-US": `${baseUrl}/en/insights/${art.slug}`,
+            "x-default": `${baseUrl}/bn/insights/${art.slug}`,
           },
         },
       });

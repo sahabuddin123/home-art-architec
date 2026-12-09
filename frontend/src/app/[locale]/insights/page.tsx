@@ -4,7 +4,12 @@ import Link from "next/link";
 import { ArrowUpRight, BookOpen, Clock, UserCheck } from "lucide-react";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import {
+  buildPageAlternates,
+  buildSeoKeywords,
+  buildUnifiedJsonLd,
+  formatSeoDescription,
+} from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -13,29 +18,26 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: raw } = await params;
   const locale: Locale = isValidLocale(raw) ? raw : "bn";
-  const baseUrl = getSiteUrl();
 
-  const title =
-    locale === "bn"
-      ? "সয়েল টেস্ট, প্ল্যান অনুমোদন ও বাড়ি নির্মাণ গাইড — নোয়াখালী"
-      : "Soil Test, Paurashava Plan Approval & Civil Engineering Guides";
+  const title = {
+    absolute:
+      locale === "bn"
+        ? "সয়েল টেস্ট, প্ল্যান অনুমোদন ও নির্মাণ গাইড | হোম আর্ট"
+        : "Soil Test, Plan Approval & Building Guides | Home Art",
+  };
 
-  const description =
+  const description = formatSeoDescription(
     locale === "bn"
-      ? "সয়েল টেস্ট, পাইল বনাম ফুটিং, পৌরসভা ও CDA প্ল্যান অনুমোদন, রড বাইন্ডিং চেকলিস্ট এবং প্রবাসীদের বাড়ি নির্মাণের বিস্তারিত প্রকৌশল গাইড।"
-      : "Technical articles by Engr. Rezaul Hoque (IDEB #57239) covering SPT soil testing, Paurashava/CDA approvals, rebar inspection checklists, and NRB home building.";
+      ? "সয়েল টেস্ট, পাইল বনাম ফুটিং, পৌরসভা ও CDA প্ল্যান অনুমোদন, রড বাইন্ডিং চেকলিস্ট এবং প্রবাসীদের বাড়ি নির্মাণের বিস্তারিত প্রকৌশল গাইড — চৌমুহনী, নোয়াখালী।"
+      : "Engineering guides by Engr. Rezaul Hoque (IDEB #57239) on SPT soil testing, Paurashava/CDA approvals, rebar checks & NRB home building in Noakhali.",
+    locale
+  );
 
   return {
     title,
     description,
     keywords: buildSeoKeywords({ locale, focus: "soil" }),
-    alternates: {
-      canonical: `${baseUrl}/${locale}/insights`,
-      languages: {
-        "bn-BD": `${baseUrl}/bn/insights`,
-        "en-US": `${baseUrl}/en/insights`,
-      },
-    },
+    alternates: buildPageAlternates(locale, "/insights"),
   };
 }
 

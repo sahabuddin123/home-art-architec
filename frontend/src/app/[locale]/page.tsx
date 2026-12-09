@@ -13,9 +13,17 @@ import {
   Star,
 } from "lucide-react";
 import { UI_DICTIONARY } from "@/data/siteData";
+import { matchAreaLabelToSlug } from "@/data/serviceAreasData";
 import { fetchSiteBootstrap } from "@/lib/api";
 import { isValidLocale, type Locale } from "@/lib/i18n";
-import { buildSeoKeywords, buildUnifiedJsonLd, getSiteUrl } from "@/lib/seo";
+import {
+  buildPageAlternates,
+  buildSeoKeywords,
+  buildUnifiedJsonLd,
+  formatSeoDescription,
+  formatSeoTitle,
+  getSiteUrl,
+} from "@/lib/seo";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 import { OfficeAndHandoverShowcase } from "@/components/sections/OfficeAndHandoverShowcase";
 import { ProjectPortfolioGrid } from "@/components/sections/ProjectPortfolioGrid";
@@ -33,33 +41,31 @@ export async function generateMetadata({
 
   const { settings } = await fetchSiteBootstrap();
 
-  const title =
+  const titleObj = formatSeoTitle(
     locale === "bn"
-      ? "হোম আর্ট আর্কিটেক্টস্ | চৌমুহনী ও নোয়াখালীর বিল্ডিং ডিজাইন, সিভিল ইঞ্জিনিয়ার ও সয়েল টেস্ট"
-      : "Civil Engineer & Architect in Chowmuhani, Noakhali — 3D Building Design & Soil Test";
+      ? "চৌমুহনী ও নোয়াখালীর সিভিল ইঞ্জিনিয়ার ও বিল্ডিং ডিজাইন"
+      : "Civil Engineer & Architect in Chowmuhani, Noakhali",
+    locale
+  );
 
-  const description =
+  const description = formatSeoDescription(
     locale === "bn"
-      ? "ইঞ্জিঃ রেজাউল হকের (IDEB #57239) তত্ত্বাবধানে চৌমুহনী ও নোয়াখালীতে বিল্ডিং প্ল্যান, ডুপ্লেক্স ও বহুতল ভবনের ৩ডি ডিজাইন, BNBC স্ট্রাকচারাল ডিজাইন, সয়েল টেস্ট, ডিজিটাল সার্ভে ও পৌরসভা/সিডিএ অনুমোদন।"
-      : "Looking for the best civil engineer or architect in Chowmuhani (Chowmuhuni) & Noakhali? Engr. Rezaul Hoque (IDEB #57239) delivers 3D duplex & apartment design, BNBC structural engineering, SPT soil testing & Paurashava/CDA approvals.";
+      ? "ইঞ্জিঃ রেজাউল হকের (IDEB #57239) তত্ত্বাবধানে চৌমুহনী ও নোয়াখালীতে ৩ডি বিল্ডিং ডিজাইন, BNBC স্ট্রাকচারাল ডিজাইন, সয়েল টেস্ট ও পৌরসভা প্ল্যান অনুমোদন।"
+      : "Consult Engr. Rezaul Hoque (IDEB #57239) at Home Art Architects in Chowmuhani, Noakhali for 3D house design, BNBC structural plans, SPT soil test & permits.",
+    locale
+  );
 
   return {
-    title,
+    title: titleObj,
     description,
     keywords: buildSeoKeywords({
       locale,
       focus: "home",
       dynamicKeywords: settings.seoKeywords,
     }),
-    alternates: {
-      canonical: `${baseUrl}/${locale}`,
-      languages: {
-        "bn-BD": `${baseUrl}/bn`,
-        "en-US": `${baseUrl}/en`,
-      },
-    },
+    alternates: buildPageAlternates(locale, ""),
     openGraph: {
-      title,
+      title: titleObj.absolute,
       description,
       url: `${baseUrl}/${locale}`,
       siteName: "Home Art Architects",
@@ -70,13 +76,16 @@ export async function generateMetadata({
           url: `${baseUrl}/images/projects/proj-duplex-1.jpg`,
           width: 1200,
           height: 630,
-          alt: "Home Art Architects 3D Residential Building Design",
+          alt:
+            locale === "bn"
+              ? "হোম আর্ট আর্কিটেক্টস্ — চৌমুহনী ও নোয়াখালীতে ৩ডি আবাসিক ভবন ডিজাইন"
+              : "Home Art Architects 3D Residential Building Design in Chowmuhani, Noakhali",
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: titleObj.absolute,
       description,
       images: [`${baseUrl}/images/projects/proj-duplex-1.jpg`],
     },
@@ -121,6 +130,7 @@ export default async function HomePage({
     services,
     projects,
     faqs,
+    testimonials,
     pagePath: "",
     breadcrumbs: [{ name: t.nav.home, path: `/${locale}` }],
   });
@@ -198,10 +208,16 @@ export default async function HomePage({
                 <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl bg-muted sm:rounded-2xl">
                   <Image
                     src={uiContent.heroImage || "/images/projects/proj-duplex-1.jpg"}
-                    alt="Home Art Architects Residential Building Design"
+                    alt={
+                      locale === "bn"
+                        ? "চৌমুহনী ও নোয়াখালীতে হোম আর্ট আর্কিটেক্টস্ ডিজাইনকৃত ৬-তলা আধুনিক আবাসিক ভবন"
+                        : "Modern 6-Storey Residential Building Design in Chowmuhani, Noakhali by Home Art Architects"
+                    }
                     fill
                     priority
-                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    fetchPriority="high"
+                    quality={78}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 90vw, 570px"
                     className="object-cover"
                   />
                 </div>
@@ -600,15 +616,27 @@ export default async function HomePage({
               </p>
             </div>
             <div className="flex flex-wrap gap-2 lg:col-span-6">
-              {settings.serviceAreas[locale].map((city) => (
-                <span
-                  key={city}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 sm:text-[13px]"
-                >
-                  <MapPin className="size-3.5 text-amber-400" aria-hidden="true" />
-                  {city}
-                </span>
-              ))}
+              {settings.serviceAreas[locale].map((city) => {
+                const areaSlug = matchAreaLabelToSlug(city);
+                return areaSlug ? (
+                  <Link
+                    key={city}
+                    href={`/${locale}/areas/${areaSlug}`}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-amber-400/60 hover:text-white sm:text-[13px]"
+                  >
+                    <MapPin className="size-3.5 text-amber-400" aria-hidden="true" />
+                    {city}
+                  </Link>
+                ) : (
+                  <span
+                    key={city}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 sm:text-[13px]"
+                  >
+                    <MapPin className="size-3.5 text-amber-400" aria-hidden="true" />
+                    {city}
+                  </span>
+                );
+              })}
             </div>
           </div>
         </div>

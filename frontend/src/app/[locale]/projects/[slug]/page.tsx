@@ -1,12 +1,49 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Building2, Calendar, CheckCircle2, MapPin, Ruler } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  Layers,
+  MapPin,
+  Ruler,
+} from "lucide-react";
+import { BreadcrumbNav } from "@/components/ui/BreadcrumbNav";
 import { InteractiveGallery } from "@/components/ui/InteractiveGallery";
-import { PROJECTS_DATA } from "@/data/siteData";
+import { PROJECTS_DATA, type ProjectItem, type ServiceItem } from "@/data/siteData";
 import { fetchProjectBySlug, fetchSiteBootstrap } from "@/lib/api";
 import { i18nConfig, isValidLocale, type Locale } from "@/lib/i18n";
-import { buildSeoKeywords, getSiteUrl } from "@/lib/seo";
+import {
+  buildPageAlternates,
+  buildSeoKeywords,
+  formatSeoDescription,
+  formatSeoTitle,
+  getSiteUrl,
+} from "@/lib/seo";
+
+function matchServicesForProject(project: ProjectItem, services: ServiceItem[]): ServiceItem[] {
+  const wantedSlugs =
+    project.category === "geotechnical"
+      ? ["soil-test-geotechnical", "digital-land-survey", "structural-design"]
+      : project.category === "commercial" || project.category === "supervision"
+        ? [
+            "consultancy-and-construction",
+            "structural-design",
+            "cost-estimating-boq",
+            "paurashava-upazila-plan-approval",
+          ]
+        : [
+            "architectural-design",
+            "structural-design",
+            "interior-exterior-3d-design",
+            "paurashava-upazila-plan-approval",
+          ];
+  const matched = services.filter((s) => wantedSlugs.includes(s.slug));
+  return matched.length > 0 ? matched : services.slice(0, 4);
+}
 
 export function generateStaticParams() {
   const params: Array<{ locale: string; slug: string }> = [];
@@ -32,24 +69,21 @@ export async function generateMetadata({
     return { title: "Project Not Found" };
   }
 
+  const titleObj = formatSeoTitle(project.title[locale], locale);
+  const description = formatSeoDescription(project.summary[locale], locale);
+
   return {
-    title: project.title[locale],
-    description: project.summary[locale],
+    title: titleObj,
+    description,
     keywords: buildSeoKeywords({
       locale,
       focus: project.category === "geotechnical" ? "soil" : "projects",
       extra: [project.title.en, project.title.bn, project.location.en, project.location.bn],
     }),
-    alternates: {
-      canonical: `${baseUrl}/${locale}/projects/${project.slug}`,
-      languages: {
-        "bn-BD": `${baseUrl}/bn/projects/${project.slug}`,
-        "en-US": `${baseUrl}/en/projects/${project.slug}`,
-      },
-    },
+    alternates: buildPageAlternates(locale, `/projects/${project.slug}`),
     openGraph: {
-      title: project.title[locale],
-      description: project.summary[locale],
+      title: titleObj.absolute,
+      description,
       url: `${baseUrl}/${locale}/projects/${project.slug}`,
       images: [{ url: `${baseUrl}${project.image}` }],
     },
@@ -69,24 +103,81 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
-  const { settings } = await fetchSiteBootstrap();
+  const { settings, services } = await fetchSiteBootstrap();
   const baseUrl = getSiteUrl();
+  const pageUrl = `${baseUrl}/${locale}/projects/${project.slug}`;
+  const galleryImages =
+    project.gallery && project.gallery.length > 0 ? project.gallery : [project.image];
+  const usedServices = matchServicesForProject(project, services);
 
   const schema = {
     "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    name: project.title[locale],
-    description: project.summary[locale],
-    image: `${baseUrl}${project.image}`,
-    locationCreated: {
-      "@type": "Place",
-      name: project.location[locale],
-    },
-    creator: {
-      "@type": "Organization",
-      name: "Home Art Architects",
-      url: baseUrl,
-    },
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        "@id": `${pageUrl}#case-study`,
+        additionalType: "https://schema.org/Project",
+        name: project.title[locale],
+        description: project.summary[locale],
+        url: pageUrl,
+        inLanguage: locale === "bn" ? "bn-BD" : "en-US",
+        dateCreated: project.year,
+        creativeWorkStatus: project.status,
+        image: galleryImages.map((img) => (img.startsWith("http") ? img : `${baseUrl}${img}`)),
+        locationCreated: {
+          "@type": "Place",
+          name: project.location[locale],
+          address: {
+            "@type": "PostalAddress",
+            addressRegion: project.district || "Noakhali",
+            addressCountry: "BD",
+          },
+        },
+        creator: {
+          "@type": "Organization",
+          "@id": `${baseUrl}/#organization`,
+          name: "Home Art Architects",
+          url: baseUrl,
+        },
+        about: usedServices.map((s) => ({
+          "@type": "Service",
+          name: s.title[locale],
+          url: `${baseUrl}/${locale}/services/${s.slug}`,
+        })),
+        keywords: [
+          project.categoryLabel[locale],
+          project.location[locale],
+          project.floors[locale],
+          project.areaSqft,
+        ]
+          .filter(Boolean)
+          .join(", "),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumbs`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: locale === "bn" ? "হোম" : "Home",
+            item: `${baseUrl}/${locale}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: locale === "bn" ? "প্রজেক্টস" : "Projects",
+            item: `${baseUrl}/${locale}/projects`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: project.title[locale],
+            item: pageUrl,
+          },
+        ],
+      },
+    ],
   };
 
   return (
@@ -98,6 +189,13 @@ export default async function ProjectDetailPage({
 
       <article className="py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <BreadcrumbNav
+            items={[
+              { label: locale === "bn" ? "হোম" : "Home", href: `/${locale}` },
+              { label: locale === "bn" ? "প্রজেক্টস" : "Projects", href: `/${locale}/projects` },
+              { label: project.title[locale] },
+            ]}
+          />
           <Link
             href={`/${locale}/projects`}
             className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-accent"
@@ -234,6 +332,26 @@ export default async function ProjectDetailPage({
                     </li>
                   ))}
                 </ul>
+              </div>
+
+              <div className="rounded-2xl border border-border bg-card p-5">
+                <div className="mb-3 flex items-center gap-2">
+                  <Layers className="h-4 w-4 text-primary" />
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-primary">
+                    {locale === "bn" ? "এই প্রজেক্টে ব্যবহৃত সেবাসমূহ" : "Services Used in This Project"}
+                  </h2>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {usedServices.map((srv) => (
+                    <Link
+                      key={srv.slug}
+                      href={`/${locale}/services/${srv.slug}`}
+                      className="rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+                    >
+                      {srv.title[locale]}
+                    </Link>
+                  ))}
+                </div>
               </div>
 
               <div className="flex flex-col gap-3 pt-2 sm:flex-row">

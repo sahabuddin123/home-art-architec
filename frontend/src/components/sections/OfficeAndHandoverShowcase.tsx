@@ -195,9 +195,9 @@ export function OfficeAndHandoverShowcase({
               <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
                 <Image
                   src={item.src}
-                  alt={item.caption[locale]}
+                  alt={`${item.caption[locale]} — Home Art Architects`}
                   fill
-                  sizes="(max-width: 768px) 50vw, 25vw"
+                  sizes="(max-width: 768px) 46vw, 23vw"
                   className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                 />
                 <div className="absolute top-2 right-2 flex size-7 items-center justify-center rounded-lg bg-slate-950/70 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100">
@@ -258,9 +258,9 @@ export function OfficeAndHandoverShowcase({
               >
                 <Image
                   src={item.src}
-                  alt={item.caption[locale]}
+                  alt={`${item.caption[locale]} — Home Art Architects`}
                   fill
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 31vw, 19vw"
                   className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent p-3 pt-10">

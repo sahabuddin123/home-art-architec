@@ -1,5 +1,7 @@
+/* eslint-disable @next/next/next-script-for-ga */
 import type { Metadata, Viewport } from "next";
-import { Cinzel, Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
+import { headers } from "next/headers";
+import { Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { AnalyticsScripts } from "@/components/analytics/AnalyticsScripts";
@@ -9,19 +11,15 @@ import { buildSeoKeywords, getSiteUrl } from "@/lib/seo";
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
 });
 
 const hindSiliguri = Hind_Siliguri({
   variable: "--font-bengali",
-  subsets: ["bengali", "latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const cinzel = Cinzel({
-  variable: "--font-heading",
-  subsets: ["latin"],
-  weight: ["600", "700"],
+  subsets: ["bengali"],
+  weight: ["400", "600", "700"],
+  display: "swap",
+  preload: false,
 });
 
 export const viewport: Viewport = {
@@ -37,11 +35,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "Home Art Architects | Civil Engineer & Building Design in Chowmuhani, Noakhali",
+    default: "Home Art Architects | Civil Engineer in Chowmuhani, Noakhali",
     template: "%s | Home Art Architects",
   },
   description:
-    "Home Art Architects (Engr. Rezaul Hoque, IDEB #57239) — Best Civil Engineer & Architect in Chowmuhani (Chowmuhuni), Begumganj, Noakhali for 3D Building Design, BNBC Structural Engineering, Soil Test, Digital Survey & Paurashava/CDA Plan Approval.",
+    "Home Art Architects (Engr. Rezaul Hoque, IDEB #57239) — Civil Engineer & Architect in Chowmuhani, Noakhali for 3D design, soil test & plan approval.",
   keywords: buildSeoKeywords({ focus: "home" }),
   applicationName: "Home Art Architects",
   authors: [{ name: "Engr. Rezaul Hoque", url: "https://www.facebook.com/kazi.reza.1690" }],
@@ -64,23 +62,52 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { settings } = await fetchSiteBootstrap();
+  const [{ settings }, reqHeaders] = await Promise.all([fetchSiteBootstrap(), headers()]);
+  const headerLocale = reqHeaders.get("x-locale");
+  const htmlLang = headerLocale === "en" ? "en" : "bn";
+
+  const cleanGtm = settings.tracking.gtmId?.trim();
+  const cleanGa4 = settings.tracking.ga4Id?.trim();
+  const cleanGsc = settings.tracking.googleSiteVerification?.trim();
 
   return (
     <html
-      lang="bn"
+      lang={htmlLang}
       suppressHydrationWarning
-      className={`${plusJakarta.variable} ${hindSiliguri.variable} ${cinzel.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${hindSiliguri.variable} h-full antialiased`}
     >
       <head>
+        {cleanGtm && (
+          <script
+            id="gtm-head"
+            dangerouslySetInnerHTML={{
+              __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${cleanGtm}');`,
+            }}
+          />
+        )}
+        {cleanGsc && <meta name="google-site-verification" content={cleanGsc} />}
+        {cleanGa4 && (
+          <>
+            <script
+              async
+              src={`https://www.googletagmanager.com/gtag/js?id=${cleanGa4}`}
+            />
+            <script
+              id="ga4-head"
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${cleanGa4}',{send_page_view:true});`,
+              }}
+            />
+          </>
+        )}
         <link rel="alternate" type="text/plain" href="/llms.txt" title="AI & LLM Summary" />
         <link rel="alternate" type="text/plain" href="/llms-full.txt" title="AI Full Knowledge Dossier" />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground selection:bg-primary selection:text-white">
-        {settings.tracking.gtmId && (
+        {cleanGtm && (
           <noscript>
             <iframe
-              src={`https://www.googletagmanager.com/ns.html?id=${settings.tracking.gtmId}`}
+              src={`https://www.googletagmanager.com/ns.html?id=${cleanGtm}`}
               height="0"
               width="0"
               style={{ display: "none", visibility: "hidden" }}
@@ -90,8 +117,8 @@ export default async function RootLayout({
         )}
         <ThemeProvider>
           <AnalyticsScripts
-            gtmId={settings.tracking.gtmId}
-            ga4Id={settings.tracking.ga4Id}
+            gtmId={cleanGtm}
+            ga4Id={cleanGa4}
             fbPixelId={settings.tracking.fbPixelId}
           />
           {children}
