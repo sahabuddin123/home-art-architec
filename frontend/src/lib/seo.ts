@@ -326,7 +326,7 @@ export function buildUnifiedJsonLd(params: {
         latitude: settings.contact.geo.latitude,
         longitude: settings.contact.geo.longitude,
       },
-      hasMap: "https://www.google.com/maps?q=22.9438,91.1219",
+      hasMap: "https://maps.app.goo.gl/KFe6DdDL1AYh8c7z9",
       openingHoursSpecification: [
         {
           "@type": "OpeningHoursSpecification",
@@ -358,6 +358,7 @@ export function buildUnifiedJsonLd(params: {
         settings.contact.facebookPage,
         settings.founder.facebookProfile,
         `https://wa.me/${settings.contact.whatsappDigits}`,
+        "https://maps.app.goo.gl/KFe6DdDL1AYh8c7z9",
       ],
       contactPoint: [
         {

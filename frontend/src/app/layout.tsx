@@ -57,8 +57,8 @@ export const metadata: Metadata = {
   other: {
     "geo.region": "BD-B",
     "geo.placename": "Chowmuhani, Begumganj, Noakhali",
-    "geo.position": "22.9438;91.1219",
-    ICBM: "22.9438, 91.1219",
+    "geo.position": "22.9458299;91.1221931",
+    ICBM: "22.9458299, 91.1221931",
   },
 };
 

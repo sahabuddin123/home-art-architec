@@ -199,15 +199,26 @@ export default async function ContactPage({
                 </div>
               </div>
 
-              {/* Google Map Embed centered on Chowmuhani Paura Bipani Bitan, D.B. Road */}
+              {/* Google Map Embed pinned on the verified Google Business location (lat/lng from Admin settings) */}
               <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
                 <iframe
                   title="Home Art Architects Chowmuhani Office Map"
-                  src="https://www.google.com/maps?q=22.9438,91.1219&hl=en&z=16&output=embed"
+                  src={`https://www.google.com/maps?q=${settings.contact.geo.latitude},${settings.contact.geo.longitude}&hl=${locale}&z=17&output=embed`}
                   className="h-64 w-full border-0"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                 />
+                <a
+                  href="https://maps.app.goo.gl/KFe6DdDL1AYh8c7z9"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 border-t border-border px-4 py-3 text-xs font-bold text-primary transition-colors hover:bg-muted"
+                >
+                  <MapPin className="size-4" aria-hidden="true" />
+                  <span>
+                    {locale === "bn" ? "গুগল ম্যাপে অফিস খুলুন ও রুট দেখুন" : "Open in Google Maps & Get Directions"}
+                  </span>
+                </a>
               </div>
             </div>
 

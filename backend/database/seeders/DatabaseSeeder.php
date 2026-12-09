@@ -88,8 +88,8 @@ class DatabaseSeeder extends Seeder
                             'en' => 'Saturday – Thursday: 9:00 AM – 9:00 PM (Friday by Appointment)',
                         ],
                         'geo' => [
-                            'latitude' => 22.9438,
-                            'longitude' => 91.1219,
+                            'latitude' => 22.9458299,
+                            'longitude' => 91.1221931,
                             'postalCode' => '3821',
                             'locality' => 'Chowmuhani, Begumganj',
                             'region' => 'Noakhali, Chattogram Division',
