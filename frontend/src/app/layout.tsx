@@ -86,7 +86,7 @@ export default async function RootLayout({
           />
         )}
         {cleanGsc && <meta name="google-site-verification" content={cleanGsc} />}
-        {cleanGa4 && (
+        {!cleanGtm && cleanGa4 && (
           <>
             <script
               async

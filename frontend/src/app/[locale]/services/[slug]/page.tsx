@@ -317,10 +317,12 @@ export default async function ServiceDetailPage({
             <div className="relative aspect-21/9 min-h-[240px] w-full overflow-hidden rounded-3xl border border-border bg-muted shadow-md">
               <Image
                 src={service.image}
-                alt={service.title[locale]}
+                alt={`${service.title[locale]} — Home Art Architects`}
                 fill
                 priority
-                sizes="(max-width: 1200px) 100vw, 1150px"
+                fetchPriority="high"
+                decoding="sync"
+                sizes="(max-width: 640px) 94vw, (max-width: 1200px) 95vw, 1150px"
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />

@@ -216,7 +216,7 @@ export default async function HomePage({
                     fill
                     priority
                     fetchPriority="high"
-                    quality={78}
+                    decoding="sync"
                     sizes="(max-width: 640px) 92vw, (max-width: 1024px) 90vw, 570px"
                     className="object-cover"
                   />

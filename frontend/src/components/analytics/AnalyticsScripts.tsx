@@ -1,6 +1,5 @@
 "use client";
 
-import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";
 
@@ -47,32 +46,41 @@ export function AnalyticsScripts({ ga4Id, fbPixelId }: TrackingProps) {
   const cleanGa4 = ga4Id?.trim();
   const cleanFb = fbPixelId?.trim();
 
-  return (
-    <>
-      {cleanFb && (
-        <Script
-          id="fb-pixel-init"
-          strategy="lazyOnload"
-          dangerouslySetInnerHTML={{
-            __html: `
-              !function(f,b,e,v,n,t,s)
-              {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-              if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-              n.queue=[];t=b.createElement(e);t.async=!0;
-              t.src=v;s=b.getElementsByTagName(e)[0];
-              s.parentNode.insertBefore(t,s)}(window, document,'script',
-              'https://connect.facebook.net/en_US/fbevents.js');
-              fbq('init', '${cleanFb}');
-              fbq('track', 'PageView');
-            `,
-          }}
-        />
-      )}
+  useEffect(() => {
+    if (!cleanFb || typeof window === "undefined") return;
+    let loaded = false;
 
-      <Suspense fallback={null}>
-        <RouteChangeTracker ga4Id={cleanGa4} fbPixelId={cleanFb} />
-      </Suspense>
-    </>
+    const loadFbPixel = () => {
+      if (loaded) return;
+      loaded = true;
+      cleanup();
+
+      const w = window as unknown as Record<string, unknown>;
+      if (w.fbq) return;
+
+      const script = document.createElement("script");
+      script.async = true;
+      script.innerHTML = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${cleanFb}');fbq('track','PageView');`;
+      document.head.appendChild(script);
+    };
+
+    const events = ["pointerdown", "keydown", "touchstart", "scroll"] as const;
+    const cleanup = () => {
+      events.forEach((ev) => window.removeEventListener(ev, loadFbPixel));
+    };
+
+    events.forEach((ev) => window.addEventListener(ev, loadFbPixel, { once: true, passive: true }));
+    const timer = window.setTimeout(loadFbPixel, 3200);
+
+    return () => {
+      cleanup();
+      window.clearTimeout(timer);
+    };
+  }, [cleanFb]);
+
+  return (
+    <Suspense fallback={null}>
+      <RouteChangeTracker ga4Id={cleanGa4} fbPixelId={cleanFb} />
+    </Suspense>
   );
 }
